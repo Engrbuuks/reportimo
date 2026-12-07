@@ -1,0 +1,425 @@
+/* Wires the control panel to the answer reader, the metrics and the page builders. */
+(function () {
+  const $ = id => document.getElementById(id);
+  const R = window.RULES, U = window.METRIC_UTILS;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const state = { files: {}, telco: null, overrides: {}, edits: {}, tab: 'avoc', M: null, S: null, split: null };
+  const byId = Object.fromEntries(PROFILES.map(p => [p.id, p]));
+
+  /* ---------- saved settings ---------- */
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('bravoImoSettings') || '{}'); } catch (e) { return {}; } })();
+  function persist() {
+    try {
+      saved.profile = $('profile').value; saved.rate = +$('rate').value; saved.start = $('start').value;
+      saved.overrides = state.overrides; saved.style = $('style').value;
+      localStorage.setItem('bravoImoSettings', JSON.stringify(saved));
+    } catch (e) { /* storage unavailable: settings simply are not remembered */ }
+  }
+  state.overrides = saved.overrides || {};
+  if (saved.style) $('style').value = saved.style;
+  $('rate').value = saved.rate || PROFILES[0].airtimeRatePerMinute;
+  $('start').value = saved.start || '';
+  const today = new Date();
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  $('generated').value = ymd(today);
+
+  /* ---------- candidate list ---------- */
+  function fillCandidates() {
+    const cur = $('profile').value || saved.profile || PROFILES[0].id;
+    const sp = state.split && state.split.byCandidate;
+    $('profile').innerHTML = IMO_APPS.map(app => `<optgroup label="${esc(app.label)} app">${app.candidates.map(c => {
+      const p = byId[c.id], n = sp ? sp[c.id].rows.length : 0;
+      return `<option value="${p.id}">${esc(p.shortName)} · ${esc(p.constituency.replace(/ (Federal|State) Constituency| Senatorial District/, ''))}${state.files[app.id] ? ` (${n.toLocaleString()} calls)` : ' (no file yet)'}</option>`;
+    }).join('')}</optgroup>`).join('');
+    $('profile').value = byId[cur] ? cur : PROFILES[0].id;
+  }
+  const profile = () => byId[$('profile').value] || PROFILES[0];
+  $('profile').addEventListener('change', () => { captureEdits(); state.tab = state.tab || 'avoc'; build(); });
+
+  /* ---------- upload slots ---------- */
+  function renderSlots() {
+    $('slots').innerHTML = IMO_APPS.map(app => {
+      const f = state.files[app.id];
+      return `<div class="slot ${f ? 'done' : ''}" data-app="${app.id}"><div><b>${esc(app.label)}</b><span>${f ? `${esc(f.name)} · ${f.rows.length.toLocaleString()} calls` : 'No file yet'}</span></div>
+        <div class="acts"><label class="pick">${f ? 'Replace' : 'Choose'}<input type="file" accept=".csv,text/csv" data-app="${app.id}"></label>${f ? `<button class="rm" data-app="${app.id}" title="Remove this file">×</button>` : ''}</div></div>`;
+    }).join('');
+    $('slots').querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener('change', ev => { if (ev.target.files[0]) loadFiles([...ev.target.files], inp.dataset.app); }));
+    $('slots').querySelectorAll('.rm').forEach(b => b.addEventListener('click', () => { delete state.files[b.dataset.app]; afterFiles(); }));
+    $('slots').querySelectorAll('.slot').forEach(sl => {
+      ['dragenter', 'dragover'].forEach(e => sl.addEventListener(e, ev => { ev.preventDefault(); sl.classList.add('over'); }));
+      ['dragleave', 'drop'].forEach(e => sl.addEventListener(e, () => sl.classList.remove('over')));
+      sl.addEventListener('drop', ev => { ev.preventDefault(); ev.stopPropagation(); if (ev.dataTransfer.files[0]) loadFiles([ev.dataTransfer.files[0]], sl.dataset.app); });
+    });
+  }
+  const parseCsv = file => new Promise((res, rej) => Papa.parse(file, {
+    header: true, skipEmptyLines: 'greedy', transformHeader: h => h.replace(/^﻿/, '').trim(),
+    complete: r => res(r), error: rej
+  }));
+
+  /* Which app a file came from: by its name first, then by the LGAs it called. */
+  function guessApp(name, rows) {
+    const n = name.toLowerCase().replace(/[_\-.]+/g, ' ');
+    const byName = IMO_APPS.filter(a => a.match.some(m => new RegExp('(^|[^a-z])' + m + '([^a-z]|$)').test(n)));
+    if (byName.length === 1) return byName[0].id;
+    const N = s => U.norm(s);
+    const seen = new Map();
+    rows.forEach(r => { const k = N(r.Location); if (k) seen.set(k, (seen.get(k) || 0) + 1); });
+    let best = null, bestScore = 0;
+    IMO_APPS.forEach(a => {
+      const keys = a.lgas.map(l => [l, ...((IMO_LGA[l] || {}).alias || [])].map(N));
+      let hit = 0, total = 0; const covered = new Set();
+      seen.forEach((cnt, k) => { total += cnt; const i = keys.findIndex(ks => ks.some(x => k === x || k.startsWith(x) || x.startsWith(k))); if (i >= 0) { hit += cnt; covered.add(i); } });
+      const score = (total ? hit / total : 0) * (covered.size / a.lgas.length);
+      if (score > bestScore) { bestScore = score; best = a.id; }
+    });
+    return bestScore > 0.3 ? best : null;
+  }
+
+  async function loadFiles(files, forceApp) {
+    const msgs = [];
+    for (const file of files) {
+      const r = await parseCsv(file);
+      const need = ['Status', 'Agent', 'Date', 'Duration'];
+      const missing = need.filter(c => !r.meta.fields.includes(c));
+      if (missing.length) { msgs.push(`${file.name} does not look like a call export. Missing column(s): ${missing.join(', ')}.`); continue; }
+      const app = forceApp || guessApp(file.name, r.data);
+      if (!app) { msgs.push(`Could not tell which app ${file.name} came from. Use the Choose button next to the right app.`); continue; }
+      if (!forceApp && files.length > 1 && files.some(f => f !== file && state.files[app] && state.files[app].name === f.name)) continue;
+      state.files[app] = { name: file.name, rows: r.data };
+    }
+    if (msgs.length) alert(msgs.join('\n\n'));
+    afterFiles();
+  }
+  function afterFiles() {
+    renderSlots();
+    renderUnknown();
+    state.edits = {};
+    const any = Object.keys(state.files).length > 0;
+    if (any) build(); else clearReports();
+  }
+  /* The big drop box takes many files at once. */
+  const dropAll = $('dropAll');
+  ['dragenter', 'dragover'].forEach(e => dropAll.addEventListener(e, ev => { ev.preventDefault(); dropAll.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(e => dropAll.addEventListener(e, () => dropAll.classList.remove('over')));
+  dropAll.addEventListener('drop', ev => { ev.preventDefault(); if (ev.dataTransfer.files.length) loadFiles([...ev.dataTransfer.files]); });
+  $('allFiles').addEventListener('change', ev => { if (ev.target.files.length) loadFiles([...ev.target.files]); ev.target.value = ''; });
+
+  $('telco').addEventListener('change', async ev => {
+    const file = ev.target.files[0]; if (!file) return;
+    const r = await parseCsv(file);
+    const f = r.meta.fields;
+    const pick = re => f.find(h => re.test(h));
+    const ph = pick(/phone|msisdn|number|mobile/i), g = pick(/gender|sex/i), t = pick(/tier|segment|class/i);
+    if (!ph) { alert('The telco file needs a Phone column.'); return; }
+    const map = new Map();
+    r.data.forEach(x => {
+      const p = String(x[ph] || '').replace(/\D/g, '').slice(-10); if (!p) return;
+      let gender = g ? String(x[g] || '').trim() : '';
+      if (/^m/i.test(gender)) gender = 'Male'; else if (/^f/i.test(gender)) gender = 'Female'; else gender = '';
+      map.set(p, { gender, tier: t ? String(x[t] || '').trim() : '' });
+    });
+    state.telco = map;
+    $('telcoName').textContent = `${file.name} · ${map.size.toLocaleString()} numbers`;
+    $('telco').closest('label').classList.add('done');
+    build();
+  });
+
+  /* ---------- statuses the rules do not know ---------- */
+  function allRows() { return Object.values(state.files).flatMap(f => f.rows); }
+  function renderUnknown() {
+    const counts = {};
+    allRows().forEach(r => {
+      const raw = U.clean(r.Status); const k = U.norm(raw);
+      if (!R.statusMap[k] && !Object.keys(R.statusMap).some(key => key.length > 4 && k.includes(key))) counts[raw || '(blank)'] = (counts[raw || '(blank)'] || 0) + 1;
+    });
+    const keys = Object.keys(counts);
+    $('unknownBox').hidden = !keys.length;
+    const opts = [...R.impressionClasses, ...R.nonImpressionClasses].map(c => `<option value="${c.key}">${c.label}</option>`).join('');
+    $('unknownList').innerHTML = keys.map(s => `<div class="uk"><span>${esc(s)} <small>(${counts[s]})</small></span><select data-k="${U.norm(s)}"><option value="">Leave out</option>${opts}</select></div>`).join('');
+    $('unknownList').querySelectorAll('select').forEach(sel => {
+      sel.value = state.overrides[sel.dataset.k] || '';
+      sel.addEventListener('change', () => { if (sel.value) state.overrides[sel.dataset.k] = sel.value; else delete state.overrides[sel.dataset.k]; persist(); build(); });
+    });
+  }
+
+  /* ---------- day number (Monday to Saturday; Sunday is free) ---------- */
+  function workingDay(startStr, callDate) {
+    if (!startStr || !callDate) return { n: 1, warn: startStr ? '' : 'No start date is set, so the reports are marked Day 1. Set "Calls started on" to number the days.' };
+    const start = new Date(startStr + 'T00:00:00');
+    const call = new Date(callDate.getFullYear(), callDate.getMonth(), callDate.getDate());
+    const fmtD = d => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    if (call < start) return { n: 1, warn: `The calls (${fmtD(call)}) are before the start date (${fmtD(start)}), so the report is marked Day 1. Check "Calls started on".` };
+    let n = 0;
+    for (let d = new Date(start); d <= call; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0) n++;
+    if (call.getDay() === 0) return { n: n + 1, warn: `These calls were made on a Sunday (${fmtD(call)}), which is normally a free day. The report is numbered Day ${n + 1}, following the Saturday before.` };
+    return { n, warn: '' };
+  }
+
+  /* ---------- edits, kept per candidate ---------- */
+  function captureEditsIn(container, cand, report) {
+    const bag = state.edits[cand] = state.edits[cand] || {};
+    container.querySelectorAll('.ed[data-edit]').forEach(el => {
+      if (el.dataset.orig !== undefined && el.innerHTML !== el.dataset.orig) bag[report + ':' + el.dataset.edit] = el.innerHTML;
+    });
+  }
+  function applyEditsIn(container, cand, report) {
+    const bag = state.edits[cand] || {};
+    container.querySelectorAll('.ed[data-edit]').forEach(el => {
+      el.dataset.orig = el.innerHTML;
+      const k = report + ':' + el.dataset.edit;
+      if (bag[k] !== undefined) el.innerHTML = bag[k];
+    });
+  }
+  function captureEdits() {
+    if (!state.shown) return;
+    ['avoc', 'audit', 'sent'].forEach(k => captureEditsIn($('rep-' + k), state.shown, k));
+  }
+
+  /* ---------- one candidate's reports ---------- */
+  function themeVars(th) {
+    return `--hFrom:${th.headerFrom};--hMid:${th.headerMid};--hTo:${th.headerTo};--brand:${th.brand};--brandStrong:${th.brandStrong};--brandSoft:${th.brandSoft};--rule:${th.rule};--badge:${th.badge};--hl:${th.highlight};--vol:${th.volunteer}`;
+  }
+  function buildFor(P) {
+    const rows = state.split.byCandidate[P.id].rows;
+    if (!rows.length) return null;
+    const M = buildMetrics(rows, P, { statusOverrides: state.overrides, reclassify: $('reclass').checked, airtimeRate: +$('rate').value, telco: state.telco });
+    if (!M.dials) return { M, empty: true };
+    const gd = $('generated').value ? new Date($('generated').value + 'T12:00:00') : new Date();
+    const dash = $('style').value === 'dash';
+    const day = workingDay($('start').value, M.callDate);
+    const out = (dash ? buildDashReports : buildReports)(M, { day: day.n, generated: gd });
+    const sent = buildSentimentReport(M, { day: day.n, generated: gd, style: dash ? 'dash' : 'classic', register: $('register').checked });
+    return { M, out, sent, day, dash };
+  }
+
+  const HOW = {
+    name: 'by name or role', both: '"both" or "all of them"', order: 'in the order asked ("Yes, No")', all: 'one answer for every candidate on the call',
+    only: '"only" the other candidate (counted as Undecided)', outcome: 'from the call outcome (the note held no answer)', call: 'call did not reach a voter, or call handling only',
+    missing: 'not recorded for this candidate (counted as Follow up)', single: 'asked about this candidate only'
+  };
+  function readSummary(P) {
+    const c = state.split.byCandidate[P.id];
+    const app = IMO_APPS.find(a => a.id === P.appId);
+    if (!state.files[app.id]) return `<b>No file yet</b> for the ${esc(app.label)} app.`;
+    const shared = Object.keys(c.how).some(k => k !== 'single');
+    const total = c.rows.length;
+    if (!shared) return `<b>${total.toLocaleString()}</b> calls from the ${esc(app.label)} app${app.candidates.length > 1 ? ', all in LGAs where only this candidate is asked about' : ''}.`;
+    const order = ['name', 'both', 'order', 'all', 'only', 'outcome', 'missing', 'call', 'single'];
+    return `<b>${total.toLocaleString()}</b> calls from the ${esc(app.label)} app. How each answer was read:<br>` +
+      order.filter(k => c.how[k]).map(k => `<b>${c.how[k].toLocaleString()}</b> ${HOW[k]}`).join('<br>');
+  }
+
+  function build() {
+    if (!Object.keys(state.files).length) return;
+    captureEdits();
+    persist();
+    state.split = splitByCandidate(Object.fromEntries(Object.entries(state.files).map(([k, f]) => [k, f.rows])), { statusOverrides: state.overrides });
+    fillCandidates();
+    $('pdfBundle').disabled = false;
+    const P = profile();
+    state.shown = P.id;
+    $('candInfo').innerHTML = `<div class="readbox">${readSummary(P)}</div>`;
+    const appShared = IMO_APPS.find(a => a.id === P.appId).candidates.length > 1;
+    $('csvAnswers').hidden = !appShared; $('csvAnswers').disabled = !appShared || !state.files[P.appId];
+
+    const warn = [];
+    Object.entries(state.split.unknownLga).forEach(([app, m]) => {
+      const a = IMO_APPS.find(x => x.id === app);
+      warn.push(`The ${esc(a.label)} file has calls in places that are not its LGAs: ${Object.entries(m).map(([k, n]) => `${esc(k)} (${n})`).join(', ')}. They count for ${esc(byId[a.candidates[0].id].shortName)} only. Check the file is in the right slot.`);
+    });
+    const b = buildFor(P);
+    if (!b || b.empty) {
+      clearReports(`<p class="cand-empty">${b ? 'None of this candidate\'s calls could be counted. Check the status mapping on the left.' : `There are no calls for ${esc(P.shortName)} yet. Upload the ${esc(IMO_APPS.find(a => a.id === P.appId).label)} app's export.`}</p>`);
+      $('warnings').innerHTML = warn.map(w => `<div class="warn">${w}</div>`).join('');
+      return;
+    }
+    const { M, out, sent, day, dash } = b;
+    state.M = M; state.day = day.n; state.S = sent.S;
+    const unk = Object.entries(M.unknownStatuses);
+    if (unk.length) warn.push(`${unk.reduce((a, x) => a + x[1], 0)} calls with unrecognised statuses (${unk.map(u => esc(u[0])).join(', ')}) are left out. Assign them on the left to include them.`);
+    if (M.otherDays.length) warn.push(`The files contain calls from more than one day. The report is dated ${M.callDate.toDateString()} (the busiest day) but counts all ${M.dials.toLocaleString()} calls: ${M.otherDays.map(d => `${d.n} on ${d.date.toDateString()}`).join(', ')}.`);
+    const missing = state.split.byCandidate[P.id].how.missing || 0;
+    if (missing) warn.push(`${missing.toLocaleString()} reached calls named another candidate but recorded no answer for ${esc(P.shortName)}. They count as Follow up. Ask agents to write an answer for every candidate on the call.`);
+    if (day.warn) warn.push(day.warn);
+    $('warnings').innerHTML = warn.map(w => `<div class="warn">${w}</div>`).join('');
+    $('day').value = 'Day ' + day.n;
+
+    const vars = themeVars(out.theme);
+    ['avoc', 'audit', 'sent'].forEach(k => {
+      const el = $('rep-' + k);
+      el.style.cssText = vars + `;--zoom:${$('zoom').value / 100}`;
+      el.classList.toggle('dash', dash);
+    });
+    setPageSize(dash);
+    $('rep-avoc').innerHTML = out.avoc;
+    $('rep-audit').innerHTML = out.audit;
+    $('rep-sent').innerHTML = sent.html || '<p class="sent-empty">No feedback for this candidate carried an opinion, so there is nothing to analyse.</p>';
+    ['avoc', 'audit', 'sent'].forEach(k => applyEditsIn($('rep-' + k), P.id, k));
+    runFit();
+    $('empty').hidden = true;
+    $('nAvoc').textContent = `· ${$('rep-avoc').children.length} pages`;
+    $('nAudit').textContent = `· ${$('rep-audit').children.length} pages`;
+    $('nSent').textContent = sent.html ? `· ${$('rep-sent').children.length} pages` : '';
+    $('pdfAvoc').disabled = $('pdfAudit').disabled = false;
+    $('pdfSent').disabled = $('csvSent').disabled = !sent.html;
+    showTab(state.tab);
+  }
+  window.__bravoBuild = build;
+
+  function clearReports(msg) {
+    state.M = null; state.S = null;
+    ['avoc', 'audit', 'sent'].forEach(k => { $('rep-' + k).innerHTML = ''; });
+    $('empty').hidden = !!msg && false;
+    if (msg) { $('empty').hidden = true; $('rep-avoc').innerHTML = msg; $('rep-avoc').style.cssText = ''; $('rep-avoc').hidden = false; $('rep-audit').hidden = $('rep-sent').hidden = true; }
+    else { $('empty').hidden = false; ['avoc', 'audit', 'sent'].forEach(k => { $('rep-' + k).hidden = true; }); }
+    ['nAvoc', 'nAudit', 'nSent'].forEach(id => { $(id).textContent = ''; });
+    $('pdfAvoc').disabled = $('pdfAudit').disabled = $('pdfSent').disabled = $('csvSent').disabled = true;
+    if (!Object.keys(state.files).length) { $('pdfBundle').disabled = true; $('candInfo').innerHTML = ''; $('warnings').innerHTML = ''; state.split = null; fillCandidates(); }
+  }
+
+  function setPageSize(dash) {
+    let ps = document.getElementById('pageSize');
+    if (!ps) { ps = document.createElement('style'); ps.id = 'pageSize'; document.head.appendChild(ps); }
+    ps.textContent = `@page { size: A4 ${dash ? 'portrait' : 'landscape'}; margin: 0; }`;
+  }
+
+  /* Keep every text box inside its card and every page inside the paper (js/fit.js). */
+  function fitNow(reps) {
+    const hid = reps.map(r => r.hidden);
+    reps.forEach(r => { r.hidden = false; });
+    reps.forEach(r => fitReport(r));
+    reps.forEach((r, i) => { r.hidden = hid[i]; });
+  }
+  const imagesReady = root => Promise.all([...root.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+  function runFit() {
+    const reps = [$('rep-avoc'), $('rep-audit'), $('rep-sent')];
+    document.fonts.ready.then(() => imagesReady(document)).then(() => { fitNow(reps); window.__bravoFitted = true; });
+  }
+  let fitTimer;
+  ['rep-avoc', 'rep-audit', 'rep-sent'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitNow([$(id)]), 400); }));
+
+  $('start').addEventListener('change', () => { persist(); build(); });
+  ['generated', 'rate', 'reclass', 'style', 'register'].forEach(id => $(id).addEventListener('change', build));
+
+  /* ---------- preview controls ---------- */
+  function showTab(t) {
+    state.tab = t;
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    $('rep-avoc').hidden = t !== 'avoc' || !state.M;
+    $('rep-audit').hidden = t !== 'audit' || !state.M;
+    $('rep-sent').hidden = t !== 'sent' || !state.M;
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  $('zoom').addEventListener('input', () => document.querySelectorAll('.report').forEach(el => el.style.setProperty('--zoom', $('zoom').value / 100)));
+  $('editMode').addEventListener('change', () => ['rep-avoc', 'rep-audit', 'rep-sent'].forEach(id => $(id).classList.toggle('editing', $('editMode').checked)));
+
+  /* ---------- PDF via the browser's print ---------- */
+  function datePart(d) {
+    const mon = d.toLocaleDateString('en-GB', { month: 'short' });
+    return { dd: String(d.getDate()).padStart(2, '0'), mon, yyyy: d.getFullYear() };
+  }
+  function fileName(kind) {
+    const P = profile(), d = state.M.callDate || new Date(), day = state.day || 1, x = datePart(d);
+    const surname = P.candidateName.split(' ').slice(-1)[0].toUpperCase();
+    const dash = $('style').value === 'dash' ? '_DASHBOARD' : '';
+    if (kind === 'sent') return `Sentiment_Analysis_Report_${surname}_Day${day}_${x.dd}-${x.mon}-${x.yyyy}` + dash;
+    if (kind === 'avoc') return `DAY_${day}_${x.dd}-${x.mon.toUpperCase()}-${String(x.yyyy).slice(2)}_${surname}_AVOC_REPORT` + dash;
+    return `Internal_AUDIT_Report_${surname}_Day${day}_${x.dd}-${x.mon}-${x.yyyy}` + dash;
+  }
+  function printNow(cls, title) {
+    const old = document.title;
+    document.title = title;
+    document.body.classList.add(cls);
+    const done = () => { document.body.classList.remove(cls); document.title = old; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    document.fonts.ready.then(() => setTimeout(() => window.print(), 50));
+  }
+  function printReport(kind) {
+    if (!state.M) return;
+    fitNow([$('rep-' + kind)]);
+    printNow('print-' + kind, fileName(kind));
+  }
+  $('pdfAvoc').addEventListener('click', () => printReport('avoc'));
+  $('pdfAudit').addEventListener('click', () => printReport('audit'));
+  $('pdfSent').addEventListener('click', () => printReport('sent'));
+
+  /* ---------- all candidates in one PDF ---------- */
+  function buildBundle() {
+    captureEdits();
+    const kinds = [['avoc', $('bAvoc').checked], ['audit', $('bAudit').checked], ['sent', $('bSent').checked]].filter(k => k[1]).map(k => k[0]);
+    if (!kinds.length) { alert('Tick at least one kind of report.'); return null; }
+    const parts = [], included = [];
+    let day = 1, date = null, dash = false;
+    for (const app of IMO_APPS) for (const c of app.candidates) {
+      const P = byId[c.id];
+      const b = buildFor(P);
+      if (!b || b.empty) continue;
+      included.push(P.shortName); day = b.day.n; date = b.M.callDate || date; dash = b.dash;
+      kinds.forEach(k => {
+        const html = k === 'avoc' ? b.out.avoc : k === 'audit' ? b.out.audit : b.sent.html;
+        if (html) parts.push({ cand: P.id, kind: k, html, vars: themeVars(b.out.theme) });
+      });
+    }
+    if (!parts.length) { alert('No candidate has calls to report yet.'); return null; }
+    const box = $('rep-bundle');
+    box.classList.toggle('dash', dash);
+    box.innerHTML = parts.map((p, i) => `<div class="part" data-i="${i}" style="${p.vars}">${p.html}</div>`).join('');
+    box.querySelectorAll('.part').forEach((el, i) => applyEditsIn(el, parts[i].cand, parts[i].kind));
+    box.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+    setPageSize(dash);
+    return { kinds, day, date: date || new Date(), included };
+  }
+  $('pdfBundle').addEventListener('click', async () => {
+    const info = buildBundle(); if (!info) return;
+    const box = $('rep-bundle');
+    await document.fonts.ready; await imagesReady(box);
+    fitNow([box]);
+    const x = datePart(info.date);
+    const names = { avoc: 'Client', audit: 'Audit', sent: 'Sentiment' };
+    printNow('print-bundle', `IMO_All_Candidates_${info.kinds.map(k => names[k]).join('_')}_Day${info.day}_${x.dd}-${x.mon}-${x.yyyy}` + ($('style').value === 'dash' ? '_DASHBOARD' : ''));
+    window.__bravoBundle = info;
+  });
+  window.__bravoBuildBundle = buildBundle;
+
+  /* ---------- spreadsheets ---------- */
+  function downloadCsv(rows, name) {
+    const csv = '﻿' + Papa.unparse(rows);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  $('csvSent').addEventListener('click', () => {
+    const S = state.S; if (!S) return;
+    const label = k => { const all = [...S.posThemes, ...S.negThemes]; const t = all.find(x => x.key === k); return t ? t.label : k; };
+    const cls = k => ([...R.impressionClasses, ...R.nonImpressionClasses].find(c => c.key === k) || {}).label || k;
+    downloadCsv(S.items.map(i => ({
+      'Candidate': profile().candidateName,
+      'Date': i.rec.when ? i.rec.when.toLocaleString('en-GB') : '', 'Agent': i.agent, 'LGA': i.lga, 'Ward': i.wardLabel, 'Polling unit': i.rec.pu,
+      'Call outcome': cls(i.cls), 'Feedback (as typed)': i.raw, 'Feedback (cleaned)': i.text, 'Sentiment': i.label === 'positive' ? 'Positive' : 'Negative',
+      'Score': i.score.toFixed(2), 'Confidence': i.confidence, 'Decided from': i.basis === 'stance' ? 'Clear statement of support or opposition' : i.basis === 'words' ? 'Words in the note' : 'Call outcome (no opinion words)',
+      'Mixed': i.mixed ? 'Yes' : 'No', 'Theme': label(i.theme), 'Words found': i.hits.map(h => h.term).join('; ')
+    })), fileName('sent').replace('_Report', '_Feedback') + '.csv');
+  });
+  $('csvAnswers').addEventListener('click', () => {
+    const P = profile(), app = IMO_APPS.find(a => a.id === P.appId);
+    const log = (state.split.log || {})[app.id] || [];
+    const word = { positive: 'Yes', negative: 'No', undecided: 'Undecided' };
+    const rows = log.map(e => {
+      const row = { 'Date': e.r.Date, 'Agent': e.r.Agent, 'LGA': e.r.Location, 'Ward': e.r.Ward, 'Contact': e.r.Contact, 'Phone': e.r.Phone, 'Call outcome': e.r.Status, 'Feedback': e.r.Feedback };
+      app.candidates.forEach(c => {
+        const p = byId[c.id], x = e.read[c.id];
+        row[`${p.shortName}: answer`] = !x ? 'Not asked here' : x.how === 'call' ? 'Not reached / call handling' : x.how === 'missing' ? 'Not recorded' : (word[x.verdict] || 'From call outcome');
+        row[`${p.shortName}: read from`] = !x ? '' : HOW[x.how] || x.how;
+        row[`${p.shortName}: counted as`] = !x ? '' : x.status || '';
+      });
+      return row;
+    });
+    const d = state.M && state.M.callDate ? datePart(state.M.callDate) : datePart(new Date());
+    downloadCsv(rows, `Answers_${app.id.toUpperCase()}_app_${d.dd}-${d.mon}-${d.yyyy}.csv`);
+  });
+
+  /* ---------- start ---------- */
+  renderSlots();
+  fillCandidates();
+})();

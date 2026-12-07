@@ -1,0 +1,19 @@
+/* Imo additions to the control panel: the 8 upload slots and the bundle. */
+.slots { display: grid; gap: 6px; margin-top: 10px; }
+.slot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; border: 1px solid var(--uiLine); border-radius: 8px; padding: 7px 9px; font-size: 11.5px; background: #FAF9FD; }
+.slot.done { border-color: #2EA44F; background: #F0FAF3; }
+.slot b { display: block; font-size: 12px; color: var(--ui); font-weight: 600; }
+.slot span { color: var(--uiMute); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot .acts { display: flex; gap: 4px; }
+.slot .pick { position: relative; overflow: hidden; border: 1px solid var(--uiLine); border-radius: 6px; padding: 3px 8px; background: #fff; color: var(--accent); font-weight: 600; cursor: pointer; }
+.slot .pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.slot .rm { padding: 3px 8px; border-radius: 6px; font-size: 12px; line-height: 1.2; }
+.slot.over { border-color: var(--accent); background: #F1F4FB; }
+.kinds { display: grid; gap: 2px; margin-bottom: 6px; }
+.readbox { margin-top: 8px; font-size: 11.5px; line-height: 1.55; color: var(--uiMute); background: #F4F2F9; border-radius: 8px; padding: 8px 10px; }
+.readbox b { color: var(--ui); }
+.cand-empty { max-width: 520px; margin: 60px auto; text-align: center; color: var(--uiMute); font-size: 14px; }
+#rep-bundle .part + .part { break-before: page; }
+@media print {
+  body.print-bundle #rep-bundle { display: block !important; }
+}

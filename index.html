@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bravo Imo Report Generator</title>
+<link rel="icon" href="assets/common/bravo.png">
+<link rel="stylesheet" href="css/report.css">
+<link rel="stylesheet" href="css/dash.css">
+<link rel="stylesheet" href="css/sent.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/imo.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><img src="assets/common/bravo.png" alt=""><div><b>BRAVO AEMS</b><span>Imo Daily Report Generator</span></div></div>
+
+    <section class="step">
+      <h3><i>1</i> App exports</h3>
+      <label class="drop" id="dropAll"><input type="file" id="allFiles" accept=".csv,text/csv" multiple><span>Drop one or more CallSessions CSVs here.<br><small>Each file is matched to its app by name or by the LGAs it called.</small></span></label>
+      <div id="slots" class="slots"></div>
+      <details class="opt">
+        <summary>Telco match file (optional)</summary>
+        <p>A CSV with <b>Phone</b>, <b>Gender</b> and <b>Tier</b> columns, for all apps. When supplied, each audit gets the gender and socio economic tier page.</p>
+        <label class="drop small"><input type="file" id="telco" accept=".csv,text/csv"><span id="telcoName">Choose telco CSV</span></label>
+      </details>
+    </section>
+
+    <section class="step" id="unknownBox" hidden>
+      <h3><i>!</i> New statuses found</h3>
+      <p class="note">These statuses are not yet known to the generator. Tell it what each one means; calls left as "Leave out" are not counted.</p>
+      <div id="unknownList"></div>
+    </section>
+
+    <section class="step">
+      <h3><i>2</i> Candidate</h3>
+      <label>Show reports for<select id="profile"></select></label>
+      <div id="candInfo" class="info"></div>
+    </section>
+
+    <section class="step">
+      <h3><i>3</i> Settings</h3>
+      <div class="grid2">
+        <label>Calls started on<input type="date" id="start"></label>
+        <label>Day number<input type="text" id="day" value="Day 1" readonly tabindex="-1" title="Worked out from the start date, counting Monday to Saturday"></label>
+        <label>Report generated<input type="date" id="generated"></label>
+        <label>Airtime ₦ per minute<input type="number" id="rate" step="0.01"></label>
+        <label>Report style<select id="style"><option value="classic">Classic (landscape)</option><option value="dash">Dashboard (portrait)</option></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="reclass" checked> Screen FOLLOW UP and NEGATIVE calls by their feedback</label>
+      <label class="check"><input type="checkbox" id="register" checked> Include the full feedback register in the sentiment report</label>
+    </section>
+
+    <section class="step">
+      <h3><i>4</i> This candidate</h3>
+      <div class="dl">
+        <button id="pdfAvoc" disabled>Download client report (PDF)</button>
+        <button id="pdfAudit" disabled>Download internal audit (PDF)</button>
+        <button id="pdfSent" disabled>Download sentiment analysis (PDF)</button>
+        <button id="csvSent" class="ghost" disabled>Download all feedback with sentiment (CSV)</button>
+        <button id="csvAnswers" class="ghost" disabled hidden>Download answers read from shared calls (CSV)</button>
+      </div>
+    </section>
+
+    <section class="step">
+      <h3><i>5</i> All candidates together</h3>
+      <p class="note" style="margin-top:0">One PDF with every candidate that has calls, one after another.</p>
+      <div class="kinds">
+        <label class="check"><input type="checkbox" id="bAvoc" checked> Client reports</label>
+        <label class="check"><input type="checkbox" id="bAudit"> Internal audits</label>
+        <label class="check"><input type="checkbox" id="bSent"> Sentiment reports</label>
+      </div>
+      <div class="dl"><button id="pdfBundle" disabled>Download all candidates (one PDF)</button></div>
+      <p class="note">In the print window choose <b>Save as PDF</b>, layout <b>Landscape</b> for the classic style or <b>Portrait</b> for the dashboard style, margins <b>None</b> and tick <b>Background graphics</b>.</p>
+    </section>
+
+    <p class="privacy">Everything runs inside this browser. The call files are never uploaded anywhere.</p>
+  </aside>
+
+  <main class="main">
+    <div class="bar">
+      <div class="tabs"><button data-tab="avoc" class="on">Client report <small id="nAvoc"></small></button><button data-tab="audit">Internal audit <small id="nAudit"></small></button><button data-tab="sent">Sentiment analysis <small id="nSent"></small></button></div>
+      <div class="tools">
+        <label class="check"><input type="checkbox" id="editMode" checked> Highlight editable text</label>
+        <label>Zoom <input type="range" id="zoom" min="40" max="110" value="75"></label>
+      </div>
+    </div>
+    <div id="warnings"></div>
+    <div class="stage" id="stage">
+      <div class="empty" id="empty">
+        <img src="assets/common/bravo.png" alt="">
+        <h2>Upload the day's app exports to begin</h2>
+        <p>Drop the CallSessions CSV from each of the 8 apps, pick a candidate, then read through the reports. On a senator's app, every call is read for each candidate it asked about, so each candidate gets their own reports.</p>
+      </div>
+      <div class="report editing" id="rep-avoc" data-report="avoc"></div>
+      <div class="report editing" id="rep-audit" data-report="audit" hidden></div>
+      <div class="report editing" id="rep-sent" data-report="sent" hidden></div>
+      <div class="report" id="rep-bundle" hidden></div>
+    </div>
+  </main>
+</div>
+
+<script src="js/vendor/papaparse.min.js"></script>
+<script src="js/profiles.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/metrics.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/content.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/pages_dash.js"></script>
+<script src="js/sentiment.js"></script>
+<script src="js/pages_sent.js"></script>
+<script src="js/fit.js"></script>
+<script src="js/answers.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
