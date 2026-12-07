@@ -12,7 +12,7 @@
 */
 (function () {
   const TEXT = '[data-edit], .qt, .qm, .dmsg b, .dcap, .gtab, .kn, .cap, .def';
-  const BOXES = '.page .card, .page .panel, .page .kpi, .page .defs, .dpage .dc, .dpage .dalert, .dpage .dkpi';
+  const BOXES = '.page .card, .page .panel, .page .kpi, .page .defs, .dpage .dc, .dpage .dalert, .dpage .dkpi, .hlpage .hbox, .hlpage .hq';
 
   function scaleText(scope, s) {
     scope.querySelectorAll(TEXT).forEach(el => {
@@ -55,8 +55,8 @@
     rep.querySelectorAll('[data-fs]').forEach(el => { el.style.fontSize = ''; delete el.dataset.fs; });
     rep.querySelectorAll('[data-dropped]').forEach(el => { el.style.display = ''; delete el.dataset.dropped; });
     rep.querySelectorAll(BOXES).forEach(box => fitScope(box, overflowing(box)));
-    rep.querySelectorAll('.page, .dpage').forEach(page => {
-      const area = page.querySelector('.dmain') || page.querySelector('.body');
+    rep.querySelectorAll('.page, .dpage, .hlpage').forEach(page => {
+      const area = page.querySelector('.dmain') || page.querySelector('.body') || page.querySelector('.hbody');
       if (area) fitScope(page, overflowing(area));
     });
   };

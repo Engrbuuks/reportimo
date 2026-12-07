@@ -119,11 +119,11 @@
     const reach = CH.reachByWard(wards, 450, X.colorOf, { rowH: Math.min(19, 400 / Math.max(wards.length, 1)) });
     return page('p-a2', smallHeader(M, X, 'Call outcomes', 'Impressions vs non impressions', sub) + `<div class="body">
       <div class="row g-a2">
-        ${card('Every dial, classified', '6 impression classes + 5 non impression reasons', `<div class="donutwrap big">${donut}<div class="lgs">${legend}</div></div>`)}
+        ${card('Every dial, classified', `${R.impressionClasses.length} impression classes + ${R.nonImpressionClasses.length} non impression reasons`, `<div class="donutwrap big">${donut}<div class="lgs">${legend}</div></div>`)}
         ${card('Reach rate by ward', '% of dials that became an impression', reach)}
       </div>
       <div class="row g-a2b">
-        ${card('Impressions', '', `<div class="bigstat"><span class="bs" style="color:${X.th.brand}">${fmt(M.impressions)}</span> ${pct(M.reachRate, 1)} of dials</div><p>Of these, <b>${fmt(c.followup)}</b> need a call back and <b>${fmt(c.inapplicable)}</b> are not usable (wrong number, can't vote, relocated).</p>`)}
+        ${card('Impressions', '', `<div class="bigstat"><span class="bs" style="color:${X.th.brand}">${fmt(M.impressions)}</span> ${pct(M.reachRate, 1)} of dials</div><p>Of these, <b>${fmt(c.followup)}</b> need a call back, <b>${fmt(c.wrongnumber)}</b> were a wrong number or language barrier and <b>${fmt(c.inapplicable)}</b> are not usable (can't vote, relocated).</p>`)}
         ${card('Non impressions', '', `<div class="bigstat"><span class="bs" style="color:#4B5263">${fmt(M.nonImpressions)}</span> ${pct(share(M.nonImpressions, M.dials), 1)} of dials</div><p>Not reachable <b>${fmt(c.notreachable)}</b> · Unanswered <b>${fmt(c.noanswer)}</b> · Rejected <b>${fmt(c.rejected)}</b> · Switched off <b>${fmt(c.switchedoff)}</b> · Barred <b>${fmt(c.barred)}</b></p>`)}
         ${panel('Reading the gap', 'a2gap', C.T.gap(M, X))}
       </div></div>` + footer(M, X, sub));

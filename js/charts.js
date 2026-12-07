@@ -120,7 +120,7 @@
     }
     body += `<line x1="${L + pw}" x2="${L + pw}" y1="${top}" y2="${top + ph}" stroke="${AXIS}"/>`;
     body += `<text transform="translate(16 ${top + ph / 2}) rotate(-90)" font-size="13" text-anchor="middle" fill="${INK}">Dials per hour</text>`;
-    const order = ['positive', 'volunteer', 'undecided', 'followup', 'negative', 'inapplicable'];
+    const order = ['positive', 'volunteer', 'undecided', 'followup', 'negative', 'inapplicable', 'wrongnumber'];
     const reachPts = [], supPts = [];
     M.hourly.forEach((hr, i) => {
       const cx = L + pw / n * (i + .5), x = cx - bw / 2;
@@ -136,12 +136,12 @@
     body += line(reachPts, '#F2A81D', false) + line(supPts, '#E23B4E', true);
     body += `<line x1="${L}" x2="${L + pw}" y1="${top + ph}" y2="${top + ph}" stroke="${AXIS}"/>`;
     const lg = [['Positive', colors.positive], ['Undecided', colors.undecided], ['Negative', colors.negative], ['Non impression', '#D7D3E3']];
-    const lg2 = [['Volunteer', colors.volunteer], ['Follow up', colors.followup], ['Inapplicable', colors.inapplicable]];
+    const lg2 = [['Volunteer', colors.volunteer], ['Follow up', colors.followup], ['Inapplicable', colors.inapplicable], ['Wrong number', colors.wrongnumber]];
     const lx = L + pw * 0.12, ly = top + ph + 38;
     lg.forEach((it, i) => { body += `<rect x="${lx + i * 120}" y="${ly - 7}" width="10" height="10" fill="${it[1]}"/>` + T(lx + i * 120 + 16, ly + 2, it[0], { size: 11.5 }); });
     body += `<rect x="${lx + 4 * 120 + 4}" y="${ly - 7}" width="10" height="10" fill="#E23B4E"/>` + T(lx + 4 * 120 + 20, ly + 2, 'Support rate (of reached)', { size: 11.5 });
     lg2.forEach((it, i) => { body += `<rect x="${lx + i * 120}" y="${ly + 9}" width="10" height="10" fill="${it[1]}"/>` + T(lx + i * 120 + 16, ly + 18, it[0], { size: 11.5 }); });
-    body += `<circle cx="${lx + 3 * 120 + 5}" cy="${ly + 14}" r="5" fill="#F2A81D"/>` + T(lx + 3 * 120 + 16, ly + 18, 'Reach rate', { size: 11.5 });
+    body += `<circle cx="${lx + 4 * 120 + 9}" cy="${ly + 14}" r="5" fill="#F2A81D"/>` + T(lx + 4 * 120 + 20, ly + 18, 'Reach rate', { size: 11.5 });
     return svg(w, h, body);
   };
 

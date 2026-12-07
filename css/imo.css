@@ -15,5 +15,7 @@
 .cand-empty { max-width: 520px; margin: 60px auto; text-align: center; color: var(--uiMute); font-size: 14px; }
 #rep-bundle .part + .part { break-before: page; }
 @media print {
-  body.print-bundle #rep-bundle { display: block !important; }
+  body.print-bundle #rep-bundle, body.print-imo #rep-imo { display: block !important; }
 }
+.tabs button.imo { border-color: #A6D13A; }
+.tabs button.imo.on { background: #222C66; border-color: #222C66; }

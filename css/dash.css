@@ -239,3 +239,8 @@
 .dhs .bravo b { font-weight: 700; }
 .dhs .ph { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--acc); flex: none; z-index: 1; }
 .dhs .ph img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+
+/* No empty band at the foot of a page: rows of cards share any spare height,
+   so the cards reach the bottom of the page like a full dashboard. */
+.dmain > .drow, .dmain > .dc { flex-grow: 1; }
+.dmain > .drow { align-content: stretch; }

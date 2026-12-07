@@ -300,9 +300,9 @@
     const wards = [...M.wardList].filter(w => w.dials > 0).sort((a, b) => b.dials - a.dials).slice(0, R.maxWardsShown).sort((a, b) => b.reach - a.reach);
     const body = `
       <div class="drow" style="grid-template-columns:1.35fr 1fr">
-        ${card('Every dial, classified', '6 impression + 5 non impression', `<div class="ddonut">${donut}<div class="dlegend" style="gap:4px">${leg}</div></div>`)}
+        ${card('Every dial, classified', `${R.impressionClasses.length} impression + ${R.nonImpressionClasses.length} non impression`, `<div class="ddonut">${donut}<div class="dlegend" style="gap:4px">${leg}</div></div>`)}
         <div class="drow">
-          ${card('Impressions', `${pct(M.reachRate, 1)} of dials`, `${big(fmt(M.impressions))}<div class="dcap">Of these, <b>${fmt(c.followup)}</b> need a call back and <b>${fmt(c.inapplicable)}</b> are not usable (wrong number, can't vote, relocated).</div>`)}
+          ${card('Impressions', `${pct(M.reachRate, 1)} of dials`, `${big(fmt(M.impressions))}<div class="dcap">Of these, <b>${fmt(c.followup)}</b> need a call back, <b>${fmt(c.wrongnumber)}</b> were a wrong number or language barrier and <b>${fmt(c.inapplicable)}</b> are not usable (can't vote, relocated).</div>`)}
           ${card('Non impressions', `${pct(share(M.nonImpressions, M.dials), 1)} of dials`, `${big(fmt(M.nonImpressions))}<div class="dcap">Not reachable <b>${fmt(c.notreachable)}</b> · Unanswered <b>${fmt(c.noanswer)}</b> · Rejected <b>${fmt(c.rejected)}</b> · Switched off <b>${fmt(c.switchedoff)}</b> · Barred <b>${fmt(c.barred)}</b></div>`)}
         </div>
       </div>

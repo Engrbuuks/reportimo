@@ -221,8 +221,10 @@
         const cls = mapStatus(r.Status, overrides);
         const fb = clean(r.Feedback);
         const entry = { r: base, lga, cands: cands.map(c => c.id), read: {} };
-        if (!cls || !IMP.has(cls) || cls === 'inapplicable') {
-          cands.forEach(c => { push(c.id, base, 'call'); entry.read[c.id] = { verdict: null, how: 'call', status: clean(r.Status) }; });
+        const wrong = fb && IMP.has(cls) && R.wrongNumber.some(k => new RegExp('(^|[^a-z])' + reEsc(k) + '($|[^a-z])', 'i').test(fb));
+        if (!cls || !IMP.has(cls) || cls === 'inapplicable' || cls === 'wrongnumber' || wrong) {
+          const row = wrong ? { ...base, Status: 'WRONG NUMBER' } : base;
+          cands.forEach(c => { push(c.id, row, 'call'); entry.read[c.id] = { verdict: null, how: 'call', status: clean(row.Status) }; });
           log[app.id].push(entry); return;
         }
         const t = ' ' + fb.toLowerCase() + ' ';
@@ -247,5 +249,5 @@
     return { byCandidate: out, log, unknownLga };
   };
 
-  window.IMO_ANSWERS = { readNote, stanceOf, orderedAnswers, mentions, mapStatus };
+  window.IMO_ANSWERS = { lgaMatcher, readNote, stanceOf, orderedAnswers, mentions, mapStatus };
 })();

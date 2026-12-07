@@ -12,7 +12,11 @@ window.RULES = {
     { key: 'undecided', label: 'Undecided', color: '#F2A81D', def: 'Not committed, hung up or conditional support (read from Follow up feedback)' },
     { key: 'followup', label: 'Follow up', color: '#3B82F6', def: 'Needs a call back (network, busy, language, noise)' },
     { key: 'negative', label: 'Negative', color: '#E23B4E', def: 'Opposed / other party' },
-    { key: 'inapplicable', label: 'Inapplicable', color: '#9AA3B2', def: "Wrong number, can't vote, not resident or not in town" }
+    { key: 'inapplicable', label: 'Inapplicable', color: '#9AA3B2', def: "Can't vote, not resident or not in town" },
+    /* Wrong number: someone answered, so it counts as a contact (an impression), but it was
+       not the voter, or the voter and agent shared no language. Set from the status, or from
+       feedback that says so (see wrongNumber below). */
+    { key: 'wrongnumber', label: 'Wrong number', color: '#A0522D', def: 'Someone other than the voter answered, or a language barrier' }
   ],
   nonImpressionClasses: [
     { key: 'notreachable', label: 'Not reachable', color: '#4B5263' },
@@ -31,7 +35,8 @@ window.RULES = {
     FOLLOWUP: 'followup', CALLBACK: 'followup', BUSY: 'followup',
     NEGATIVE: 'negative', OPPOSED: 'negative',
     UNDECIDED: 'undecided', NOTSURE: 'undecided', INDECISIVE: 'undecided',
-    INAPPLICABLE: 'inapplicable', WRONGNUMBER: 'inapplicable', NOTAPPLICABLE: 'inapplicable',
+    INAPPLICABLE: 'inapplicable', NOTAPPLICABLE: 'inapplicable',
+    WRONGNUMBER: 'wrongnumber', WRONGNO: 'wrongnumber', WRONGLINE: 'wrongnumber', LANGUAGE: 'wrongnumber', LANGUAGEBARRIER: 'wrongnumber',
     NOTCONNECTED: 'notreachable', NOTREACHABLE: 'notreachable', UNREACHABLE: 'notreachable', FAILED: 'notreachable',
     SWITCHEDOFF: 'switchedoff', OFF: 'switchedoff',
     BARRED: 'barred', INVALID: 'barred', INVALIDLINE: 'barred', BARREDINVALIDLINE: 'barred',
@@ -45,12 +50,16 @@ window.RULES = {
      FOLLOW-UP calls whose feedback shows they hung up, are not sure, or attach
      conditions, exactly as in the Kwara audit. */
   reclassify: {
-    inapplicable: ['wrong number', 'wrong no', 'not the person', 'not resident', 'not living', 'relocated', 'moved to', 'not in town', 'out of town', 'travelled', 'traveled', "can't vote", 'cant vote', 'cannot vote', 'can not vote', 'no pvc', "doesn't have pvc", 'does not have pvc', 'not registered', 'not a registered', 'deceased', 'died', 'dead', 'underage', 'under age', 'minor'],
+    inapplicable: ['not resident', 'not living', 'relocated', 'moved to', 'not in town', 'out of town', 'travelled', 'traveled', "can't vote", 'cant vote', 'cannot vote', 'can not vote', 'no pvc', "doesn't have pvc", 'does not have pvc', 'not registered', 'not a registered', 'deceased', 'died', 'dead', 'underage', 'under age', 'minor'],
     negative: ['other party', 'another party', 'pdp', 'labour party', ' lp ', 'adc', 'apga', "won't vote", 'will not vote', 'not voting for', 'against him', 'against her', 'does not support', "doesn't support", 'opposed', 'opposition'],
-    followup: ['call back', 'callback', 'call later', 'busy', 'network', 'poor network', 'not audible', 'noise', 'noisy', 'language', 'driving', 'in a meeting', 'at work'],
+    followup: ['call back', 'callback', 'call later', 'busy', 'network', 'poor network', 'not audible', 'noise', 'noisy', 'driving', 'in a meeting', 'at work'],
     undecided: ['hang up', 'hanged up', 'hung up', 'hangs up', 'indecisive', 'undecided', 'not sure', 'not decided', 'yet to decide', 'will think', 'thinking about', 'depends', 'conditional', 'if he', 'if she', 'manifesto', 'see what', 'still deciding'],
     positive: ['will vote', 'he will vote', 'she will vote', 'i will vote', 'yes', 'support him', 'support her', 'supports him', 'supports her', 'sure', 'definitely', 'already decided for']
   },
+
+  /* Feedback that means Wrong number, whatever status the agent chose: someone other than
+     the voter answered, or there was a language barrier. Always applied. */
+  wrongNumber: ['wrong number', 'wrong no', 'wrong num', 'wrong line', 'wrong contact', 'not the person', 'not the owner', 'not his number', 'not her number', 'not the right person', 'number does not belong', 'language barrier', 'language', 'does not understand', "doesn't understand", 'cannot understand', "can't understand", 'could not understand', "couldn't understand", 'does not speak', "doesn't speak", 'cannot speak', "can't speak", 'only speaks', 'speaks only', 'no english', 'not understand english', 'hausa', 'yoruba', 'french'],
 
   /* Needs and requests raised in Feedback. */
   needs: [

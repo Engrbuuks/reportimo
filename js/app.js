@@ -173,6 +173,7 @@
   function captureEdits() {
     if (!state.shown) return;
     ['avoc', 'audit', 'sent'].forEach(k => captureEditsIn($('rep-' + k), state.shown, k));
+    captureEditsIn($('rep-imo'), 'imo', 'imo');
   }
 
   /* ---------- one candidate's reports ---------- */
@@ -185,16 +186,20 @@
     const M = buildMetrics(rows, P, { statusOverrides: state.overrides, reclassify: $('reclass').checked, airtimeRate: +$('rate').value, telco: state.telco });
     if (!M.dials) return { M, empty: true };
     const gd = $('generated').value ? new Date($('generated').value + 'T12:00:00') : new Date();
-    const dash = $('style').value === 'dash';
+    const style = $('style').value, dash = style !== 'classic';
     const day = workingDay($('start').value, M.callDate);
-    const out = (dash ? buildDashReports : buildReports)(M, { day: day.n, generated: gd });
-    const sent = buildSentimentReport(M, { day: day.n, generated: gd, style: dash ? 'dash' : 'classic', register: $('register').checked });
+    const o = { day: day.n, generated: gd };
+    let out = (dash ? buildDashReports : buildReports)(M, o);
+    /* Highlights style: the client report in the magazine look; the audit and
+       sentiment report keep the dashboard layout on the same portrait page. */
+    if (style === 'hl') out = { ...out, avoc: buildHighlightReports(M, o).avoc };
+    const sent = buildSentimentReport(M, { ...o, style: dash ? 'dash' : 'classic', register: $('register').checked });
     return { M, out, sent, day, dash };
   }
 
   const HOW = {
-    name: 'by name or role', both: '"both" or "all of them"', order: 'in the order asked ("Yes, No")', all: 'one answer for every candidate on the call',
-    only: '"only" the other candidate (counted as Undecided)', outcome: 'from the call outcome (the note held no answer)', call: 'call did not reach a voter, or call handling only',
+    name: 'by name or role', both: '"both" or "all of them"', order: 'in the order asked ("Yes, No")', all: 'one note for every candidate on the call (it names no candidate)',
+    only: '"only" the other candidate (counted as Undecided)', outcome: 'no feedback, or no answer in the note: every candidate on the call shares the call outcome', call: 'call did not reach a voter, or call handling only',
     missing: 'not recorded for this candidate (counted as Follow up)', single: 'asked about this candidate only'
   };
   function readSummary(P) {
@@ -209,12 +214,57 @@
       order.filter(k => c.how[k]).map(k => `<b>${c.how[k].toLocaleString()}</b> ${HOW[k]}`).join('<br>');
   }
 
+  /* ---------- Imo overview: every call from every app, counted once ---------- */
+  const IMO_PROFILE = {
+    id: 'imo', appId: null, candidateTitle: 'Imo State', candidateName: 'All candidates', shortName: 'the campaign', constituency: 'Imo State',
+    submissionLabel: "Bravo's Submission", auditSubmissionLabel: "Bravo's Submission", division: 'Voters Engagement Division',
+    partyLogo: 'assets/common/bravo.png', candidateImage: 'assets/common/bravo.png', candidateFace: 'assets/common/bravo.png', candidateImageStyle: 'framed',
+    airtimeRatePerMinute: 10.17,
+    theme: { headerFrom: '#151A45', headerMid: '#222C66', headerTo: '#344584', brand: '#222C66', brandStrong: '#151A45', brandSoft: '#E8EBF7', rule: '#A6D13A', badge: '#222C66', highlight: '#A6D13A', volunteer: '#7E57C2' },
+    lgas: Object.entries(IMO_LGA).map(([name, v]) => ({ name, color: v.color }))
+  };
+  function overviewData() {
+    const mopts = { statusOverrides: state.overrides, reclassify: $('reclass').checked, airtimeRate: +$('rate').value, telco: state.telco };
+    const apps = [], all = [];
+    IMO_APPS.forEach(app => {
+      const f = state.files[app.id]; if (!f) return;
+      const match = IMO_ANSWERS.lgaMatcher(app.lgas);
+      const rows = f.rows.map(r => ({ ...r, Location: match(r.Location) || r.Location }));
+      all.push(...rows);
+      apps.push({ app, short: byId[app.candidates[0].id].shortName + (app.candidates.length > 1 ? ' + Reps' : ''), M: buildMetrics(rows, IMO_PROFILE, mopts) });
+    });
+    if (!all.length) return null;
+    const M = buildMetrics(all, IMO_PROFILE, mopts);
+    const cands = IMO_APPS.flatMap(a => a.candidates.map(c => byId[c.id])).map(P => {
+      const rows = state.split.byCandidate[P.id].rows;
+      return { P, M: rows.length ? buildMetrics(rows, P, mopts) : null };
+    });
+    return { M, apps, cands };
+  }
+  function buildOverviewHtml() {
+    const D = overviewData(); if (!D || !D.M.dials) return null;
+    const gd = $('generated').value ? new Date($('generated').value + 'T12:00:00') : new Date();
+    const day = workingDay($('start').value, D.M.callDate);
+    return { html: buildImoOverview(D, { day: day.n, generated: gd }), D, day };
+  }
+  function renderOverview() {
+    captureEditsIn($('rep-imo'), 'imo', 'imo');
+    const ov = buildOverviewHtml();
+    state.ov = ov;
+    $('rep-imo').innerHTML = ov ? ov.html : '';
+    if (ov) applyEditsIn($('rep-imo'), 'imo', 'imo');
+    $('rep-imo').style.setProperty('--zoom', $('zoom').value / 100);
+    $('nImo').textContent = ov ? `· ${$('rep-imo').children.length} pages` : '';
+    $('pdfImo').disabled = !ov;
+  }
+
   function build() {
     if (!Object.keys(state.files).length) return;
     captureEdits();
     persist();
     state.split = splitByCandidate(Object.fromEntries(Object.entries(state.files).map(([k, f]) => [k, f.rows])), { statusOverrides: state.overrides });
     fillCandidates();
+    renderOverview();
     $('pdfBundle').disabled = false;
     const P = profile();
     state.shown = P.id;
@@ -274,13 +324,14 @@
     else { $('empty').hidden = false; ['avoc', 'audit', 'sent'].forEach(k => { $('rep-' + k).hidden = true; }); }
     ['nAvoc', 'nAudit', 'nSent'].forEach(id => { $(id).textContent = ''; });
     $('pdfAvoc').disabled = $('pdfAudit').disabled = $('pdfSent').disabled = $('csvSent').disabled = true;
-    if (!Object.keys(state.files).length) { $('pdfBundle').disabled = true; $('candInfo').innerHTML = ''; $('warnings').innerHTML = ''; state.split = null; fillCandidates(); }
+    if (!Object.keys(state.files).length) { state.ov = null; $('rep-imo').innerHTML = ''; $('rep-imo').hidden = true; $('nImo').textContent = ''; $('pdfImo').disabled = true; $('pdfBundle').disabled = true; $('candInfo').innerHTML = ''; $('warnings').innerHTML = ''; state.split = null; fillCandidates(); }
   }
 
   function setPageSize(dash) {
     let ps = document.getElementById('pageSize');
     if (!ps) { ps = document.createElement('style'); ps.id = 'pageSize'; document.head.appendChild(ps); }
-    ps.textContent = `@page { size: A4 ${dash ? 'portrait' : 'landscape'}; margin: 0; }`;
+    /* The named page for Highlights and the Imo overview must come after the default rule. */
+    ps.textContent = `@page { size: A4 ${dash ? 'portrait' : 'landscape'}; margin: 0; } @page hl { size: A4 portrait; margin: 0; }`;
   }
 
   /* Keep every text box inside its card and every page inside the paper (js/fit.js). */
@@ -292,11 +343,11 @@
   }
   const imagesReady = root => Promise.all([...root.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
   function runFit() {
-    const reps = [$('rep-avoc'), $('rep-audit'), $('rep-sent')];
+    const reps = [$('rep-avoc'), $('rep-audit'), $('rep-sent'), $('rep-imo')];
     document.fonts.ready.then(() => imagesReady(document)).then(() => { fitNow(reps); window.__bravoFitted = true; });
   }
   let fitTimer;
-  ['rep-avoc', 'rep-audit', 'rep-sent'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitNow([$(id)]), 400); }));
+  ['rep-avoc', 'rep-audit', 'rep-sent', 'rep-imo'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitNow([$(id)]), 400); }));
 
   $('start').addEventListener('change', () => { persist(); build(); });
   ['generated', 'rate', 'reclass', 'style', 'register'].forEach(id => $(id).addEventListener('change', build));
@@ -308,10 +359,11 @@
     $('rep-avoc').hidden = t !== 'avoc' || !state.M;
     $('rep-audit').hidden = t !== 'audit' || !state.M;
     $('rep-sent').hidden = t !== 'sent' || !state.M;
+    $('rep-imo').hidden = t !== 'imo' || !state.ov;
   }
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   $('zoom').addEventListener('input', () => document.querySelectorAll('.report').forEach(el => el.style.setProperty('--zoom', $('zoom').value / 100)));
-  $('editMode').addEventListener('change', () => ['rep-avoc', 'rep-audit', 'rep-sent'].forEach(id => $(id).classList.toggle('editing', $('editMode').checked)));
+  $('editMode').addEventListener('change', () => ['rep-avoc', 'rep-audit', 'rep-sent', 'rep-imo'].forEach(id => $(id).classList.toggle('editing', $('editMode').checked)));
 
   /* ---------- PDF via the browser's print ---------- */
   function datePart(d) {
@@ -343,12 +395,20 @@
   $('pdfAudit').addEventListener('click', () => printReport('audit'));
   $('pdfSent').addEventListener('click', () => printReport('sent'));
 
+  $('pdfImo').addEventListener('click', () => {
+    if (!state.ov) return;
+    fitNow([$('rep-imo')]);
+    const x = datePart(state.ov.D.M.callDate || new Date());
+    printNow('print-imo', `IMO_Overview_All_Apps_Day${state.ov.day.n}_${x.dd}-${x.mon}-${x.yyyy}`);
+  });
+
   /* ---------- all candidates in one PDF ---------- */
   function buildBundle() {
     captureEdits();
     const kinds = [['avoc', $('bAvoc').checked], ['audit', $('bAudit').checked], ['sent', $('bSent').checked]].filter(k => k[1]).map(k => k[0]);
-    if (!kinds.length) { alert('Tick at least one kind of report.'); return null; }
+    if (!kinds.length && !$('bImo').checked) { alert('Tick at least one kind of report.'); return null; }
     const parts = [], included = [];
+    if ($('bImo').checked) { const ov = buildOverviewHtml(); if (ov) parts.push({ cand: 'imo', kind: 'imo', html: ov.html, vars: '' }); }
     let day = 1, date = null, dash = false;
     for (const app of IMO_APPS) for (const c of app.candidates) {
       const P = byId[c.id];
@@ -376,6 +436,7 @@
     fitNow([box]);
     const x = datePart(info.date);
     const names = { avoc: 'Client', audit: 'Audit', sent: 'Sentiment' };
+    if ($('bImo').checked) info.kinds = ['imo', ...info.kinds]; names.imo = 'Overview';
     printNow('print-bundle', `IMO_All_Candidates_${info.kinds.map(k => names[k]).join('_')}_Day${info.day}_${x.dd}-${x.mon}-${x.yyyy}` + ($('style').value === 'dash' ? '_DASHBOARD' : ''));
     window.__bravoBundle = info;
   });
@@ -420,6 +481,7 @@
   });
 
   /* ---------- start ---------- */
+  setPageSize($('style').value !== 'classic');
   renderSlots();
   fillCandidates();
 })();

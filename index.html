@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/dash.css">
 <link rel="stylesheet" href="css/sent.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/hl.css">
 <link rel="stylesheet" href="css/imo.css">
 </head>
 <body>
@@ -46,7 +47,7 @@
         <label>Day number<input type="text" id="day" value="Day 1" readonly tabindex="-1" title="Worked out from the start date, counting Monday to Saturday"></label>
         <label>Report generated<input type="date" id="generated"></label>
         <label>Airtime ₦ per minute<input type="number" id="rate" step="0.01"></label>
-        <label>Report style<select id="style"><option value="classic">Classic (landscape)</option><option value="dash">Dashboard (portrait)</option></select></label>
+        <label>Report style<select id="style"><option value="classic">Classic (landscape)</option><option value="dash">Dashboard (portrait)</option><option value="hl">Highlights (magazine, portrait)</option></select></label>
       </div>
       <label class="check"><input type="checkbox" id="reclass" checked> Screen FOLLOW UP and NEGATIVE calls by their feedback</label>
       <label class="check"><input type="checkbox" id="register" checked> Include the full feedback register in the sentiment report</label>
@@ -64,15 +65,22 @@
     </section>
 
     <section class="step">
-      <h3><i>5</i> All candidates together</h3>
+      <h3><i>5</i> Imo overview</h3>
+      <p class="note" style="margin-top:0">One dashboard with every call from all 8 apps added together. Each call is counted once, as the agent coded it.</p>
+      <div class="dl"><button id="pdfImo" disabled>Download Imo overview (PDF)</button></div>
+    </section>
+
+    <section class="step">
+      <h3><i>6</i> All candidates together</h3>
       <p class="note" style="margin-top:0">One PDF with every candidate that has calls, one after another.</p>
       <div class="kinds">
+        <label class="check"><input type="checkbox" id="bImo" checked> Imo overview, at the front</label>
         <label class="check"><input type="checkbox" id="bAvoc" checked> Client reports</label>
         <label class="check"><input type="checkbox" id="bAudit"> Internal audits</label>
         <label class="check"><input type="checkbox" id="bSent"> Sentiment reports</label>
       </div>
       <div class="dl"><button id="pdfBundle" disabled>Download all candidates (one PDF)</button></div>
-      <p class="note">In the print window choose <b>Save as PDF</b>, layout <b>Landscape</b> for the classic style or <b>Portrait</b> for the dashboard style, margins <b>None</b> and tick <b>Background graphics</b>.</p>
+      <p class="note">In the print window choose <b>Save as PDF</b>, layout <b>Landscape</b> for the classic style or <b>Portrait</b> for the dashboard and highlights styles, margins <b>None</b> and tick <b>Background graphics</b>.</p>
     </section>
 
     <p class="privacy">Everything runs inside this browser. The call files are never uploaded anywhere.</p>
@@ -80,7 +88,7 @@
 
   <main class="main">
     <div class="bar">
-      <div class="tabs"><button data-tab="avoc" class="on">Client report <small id="nAvoc"></small></button><button data-tab="audit">Internal audit <small id="nAudit"></small></button><button data-tab="sent">Sentiment analysis <small id="nSent"></small></button></div>
+      <div class="tabs"><button data-tab="avoc" class="on">Client report <small id="nAvoc"></small></button><button data-tab="audit">Internal audit <small id="nAudit"></small></button><button data-tab="sent">Sentiment analysis <small id="nSent"></small></button><button data-tab="imo" class="imo">Imo overview <small id="nImo"></small></button></div>
       <div class="tools">
         <label class="check"><input type="checkbox" id="editMode" checked> Highlight editable text</label>
         <label>Zoom <input type="range" id="zoom" min="40" max="110" value="75"></label>
@@ -96,6 +104,7 @@
       <div class="report editing" id="rep-avoc" data-report="avoc"></div>
       <div class="report editing" id="rep-audit" data-report="audit" hidden></div>
       <div class="report editing" id="rep-sent" data-report="sent" hidden></div>
+      <div class="report editing" id="rep-imo" data-report="imo" hidden></div>
       <div class="report" id="rep-bundle" hidden></div>
     </div>
   </main>
@@ -111,6 +120,7 @@
 <script src="js/pages_dash.js"></script>
 <script src="js/sentiment.js"></script>
 <script src="js/pages_sent.js"></script>
+<script src="js/pages_hl.js"></script>
 <script src="js/fit.js"></script>
 <script src="js/answers.js"></script>
 <script src="js/app.js"></script>

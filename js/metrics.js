@@ -147,7 +147,9 @@
       if (!cls) { unknownStatuses[statusRaw || '(blank)'] = (unknownStatuses[statusRaw || '(blank)'] || 0) + 1; continue; }
       const fb = clean(r.Feedback);
       const orig = cls;
-      if (recl) cls = reclassify(cls, fb);
+      /* Wrong number or language barrier in the feedback always means Wrong number. */
+      if (fb && IMP.includes(cls) && cls !== 'wrongnumber' && hasAny(' ' + fb.toLowerCase() + ' ', R.wrongNumber)) cls = 'wrongnumber';
+      else if (recl) cls = reclassify(cls, fb);
       if (cls !== orig) { const k = orig + '>' + cls; reclassCounts[k] = (reclassCounts[k] || 0) + 1; }
       const puRaw = clean(r.PU);
       const bar = puRaw.lastIndexOf('|');

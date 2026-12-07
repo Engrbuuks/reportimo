@@ -6,7 +6,15 @@ A web page that turns the CallSessions CSV exports from the **8 Imo apps** into 
 * **Internal audit**: 10 pages, or 11 with a telco match file.
 * **Sentiment analysis**: 5 pages plus the feedback register.
 
-Each report comes in the Classic (landscape) or Dashboard (portrait) style. You can download one candidate at a time, or **all candidates together in one PDF**.
+It also produces the **Imo overview**: one dashboard of every call from all 8 apps added together. Each call is counted once, as the agent coded it.
+
+There are three report styles:
+
+* **Classic**: landscape.
+* **Dashboard**: portrait.
+* **Highlights**: portrait magazine pages, styled after an annual report's "Highlights of the year" spread. In this style the client report uses the magazine look, while the internal audit and sentiment report use the Dashboard layout on the same portrait page. The Imo overview always uses the Highlights look.
+
+You can download one candidate at a time, or **all candidates together in one PDF**, with the Imo overview at the front.
 
 Everything runs in the browser. The call files are never uploaded anywhere.
 
@@ -37,7 +45,8 @@ This list lives in `js/profiles.js` (`IMO_APPS`). Change it there if the apps or
 6. Read through the reports. Every narrative box, quote and list can be clicked and edited. Edits are kept per candidate.
 7. Download:
    * **This candidate**: the client report, internal audit or sentiment analysis PDF.
-   * **All candidates together**: tick the kinds of report, then press **Download all candidates (one PDF)**.
+   * **Imo overview**: open the **Imo overview** tab, or press **Download Imo overview (PDF)**.
+   * **All candidates together**: tick the kinds of report, then press **Download all candidates (one PDF)**. The Imo overview pages always print in portrait, even in the Classic style.
 
    In the print window:
    * choose **Save as PDF**
@@ -60,6 +69,8 @@ On the Mbata and Ndubueze apps, one call can ask about two candidates. The agent
 | `will vote` · `the road is bad` | Names nobody, so it applies to every candidate on the call |
 | `Mbata yes` (Rep not mentioned) | No answer recorded for the Rep. That call counts as **Follow up** for the Rep, never as support |
 | `only Mbata` | Mbata Yes; the other candidate counts as **Undecided** |
+| No feedback at all | Every candidate on the call shares the call outcome the agent chose |
+| `wrong number`, `not the person`, `language barrier`, `speaks only Hausa` | **Wrong number** for every candidate on the call |
 | Not connected, wrong number, call back, network | The same for every candidate on the call |
 
 Each answer becomes Positive (or Volunteer, if the agent chose Volunteer), Negative or Undecided for that candidate. That candidate's reports then use only the part of the note about them.
@@ -67,6 +78,15 @@ Each answer becomes Positive (or Volunteer, if the agent chose Volunteer), Negat
 **Tip for agents:** write one answer per candidate, with their surname. For example: `Mbata yes, Okere no`.
 
 **Checking the reading:** for a candidate on a shared app, **Download answers read from shared calls (CSV)** lists every call with each candidate's answer and how it was read.
+
+## Wrong number
+
+**Wrong number** is a disposition of its own. Someone answered, so it counts as a contact: a wrong number is included in voters reached (impressions), next to Inapplicable. It is never counted as support. A call becomes Wrong number when:
+
+* the status is Wrong number (or Language, Language barrier), or
+* the feedback says wrong number, not the person, or a language barrier (for example "does not understand", "speaks only Hausa"), **whatever status the agent chose**.
+
+Inapplicable now covers only voters who can't vote, are not resident or are out of town. The words that trigger Wrong number are in `js/rules.js` under `wrongNumber`. To stop counting Wrong number as reached, move its line from `impressionClasses` to `nonImpressionClasses` in the same file.
 
 ## Putting it on GitHub Pages
 
@@ -90,6 +110,8 @@ index.html         control panel and preview
 css/imo.css        upload slots and the all-candidates bundle
 js/profiles.js     the 8 apps, the 12 candidates, LGA colours
 js/answers.js      reads shared calls for each candidate
+js/pages_hl.js     Highlights style pages and the Imo overview
+css/hl.css         Highlights style design
 js/app.js          file loading, settings, PDF and CSV downloads
 js/rules.js        statuses, keywords, thresholds (unchanged rules, plus UNDECIDED)
 js/metrics.js, charts.js, content.js, pages*.js, sentiment.js, fit.js   the report engine, as in BravoReports
