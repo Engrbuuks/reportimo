@@ -83,6 +83,17 @@
       <p class="note">In the print window choose <b>Save as PDF</b>, layout <b>Landscape</b> for the classic style or <b>Portrait</b> for the dashboard and highlights styles, margins <b>None</b> and tick <b>Background graphics</b>.</p>
     </section>
 
+    <section class="step">
+      <h3><i>7</i> Daily history</h3>
+      <div id="histInfo" class="info"></div>
+      <div class="dl">
+        <button id="histDl" class="ghost">Download history file</button>
+        <label class="filebtn">Load history file<input type="file" id="histLoad" accept=".json,application/json"></label>
+        <button id="histClear" class="ghost">Clear history</button>
+      </div>
+      <p class="note">Each day's totals are saved in this browser whenever reports are built. Once two days are saved, every client report and the Imo overview gain a <b>Progress since Day 1</b> page. Download the history file to keep a copy, or load it on another computer.</p>
+    </section>
+
     <p class="privacy">Everything runs inside this browser. The call files are never uploaded anywhere.</p>
   </aside>
 
@@ -115,12 +126,15 @@
 <script src="js/rules.js"></script>
 <script src="js/metrics.js"></script>
 <script src="js/charts.js"></script>
+<script src="js/imo_map.js"></script>
+<script src="js/map.js"></script>
 <script src="js/content.js"></script>
 <script src="js/pages.js"></script>
 <script src="js/pages_dash.js"></script>
 <script src="js/sentiment.js"></script>
 <script src="js/pages_sent.js"></script>
 <script src="js/pages_hl.js"></script>
+<script src="js/pages_trend.js"></script>
 <script src="js/fit.js"></script>
 <script src="js/answers.js"></script>
 <script src="js/app.js"></script>

@@ -256,3 +256,22 @@
   html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
   .page { box-shadow: none !important; margin: 0 !important; }
 }
+
+/* LGA map (js/map.js) */
+.mapwrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mapwrap svg.lgamap { max-width: 100%; height: auto; }
+.maplegend svg { display: block; }
+
+/* Progress across days (js/pages_trend.js) */
+.g-trend { grid-template-columns: 1fr 1fr; flex: 1; }
+.g-trend2 { grid-template-columns: 1.25fr 1fr; flex: none; }
+.trtab { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+.trtab th { background: var(--brandStrong); color: #fff; font-weight: 600; padding: 4px 5px; text-align: right; }
+.trtab th:first-child, .trtab td:first-child, .trtab th:nth-child(2), .trtab td:nth-child(2) { text-align: left; }
+.trtab td { padding: 3.5px 5px; text-align: right; border-bottom: 1px solid var(--line); }
+.trtab td.up { color: #1E8E3E; font-weight: 600; }
+.trtab td.dn { color: #C62828; font-weight: 600; }
+.trtab.dash { font-size: 8.4px; }
+.trtab.dash th { padding: 3px 4px; }
+.trtab.dash td { padding: 2.5px 4px; }
+.trnote { font-size: 9px; color: var(--mute); margin: 4px 0 0; }

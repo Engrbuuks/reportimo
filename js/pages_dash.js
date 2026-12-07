@@ -256,7 +256,7 @@
         minis: [mini('target', `Coolest ward<br>${cool ? esc(cool.ward) : ''}`, cool ? pct(cool.supportRate) : '0%'), mini('users', `Largest pool<br>${pers ? esc(pers.ward) : ''}`, pers ? fmt(pers.persuadable) : '0')],
         route: bySup.map(w => w.imp), alertTitle: 'Ward signals', alertLink: `${fmt(W.top.length)} wards`, alertIcon: 'pin', alertBody: ed(prefix + 'wardsig', C.T.wardsig(M, X)), alertTop: 28 })}
       ${card('Support rate by ward', W.omitted > 0 ? `${R.maxWardsShown} largest wards` : `${fmt(W.top.length)} wards`, `<div class="dsub">Positive + Volunteer as % of voters engaged · colour = LGA</div>` + CH.supportByWard(bySup, 594, 368, M.supportRate, X.colorOf, legend))}
-      ${card('Reach × Support × Persuadables', 'Ward drivers', CH.wardBubbles(W.top, 594, 258, M.supportRate, X.colorOf, legend) + `<p class="dcap">Wards to the <b>right</b> are where we have talked to the most voters; wards <b>higher up</b> are warmer; <b>bigger bubbles</b> hold more undecided and call back voters still to be won.</p>`)}`;
+      ${prefix === 'v2' ? card('Support on the map', 'Darker = stronger support', C.H.map(M, X, 594, 258)) : card('Reach × Support × Persuadables', 'Ward drivers', CH.wardBubbles(W.top, 594, 258, M.supportRate, X.colorOf, legend) + `<p class="dcap">Wards to the <b>right</b> are where we have talked to the most voters; wards <b>higher up</b> are warmer; <b>bigger bubbles</b> hold more undecided and call back voters still to be won.</p>`)}`;
     return shell(M, X, S, i, { eyebrow: 'LGA & ward comparative', title: 'Where support is strongest' }, body);
   }
 
@@ -321,11 +321,11 @@
     const body = `
       ${card('Impressions and dials per agent', 'Green = at or above team average · red = below', CH.agentBars(M, 594, 350, X.th.brand))}
       ${card('Productivity vs quality', 'Dials vs feedback capture', CH.agentScatter(M, 594, 320))}
-      ${redText('Staff signals', `${fmt(M.agents.length)} call partners`, 'a4staff', C.T.staff(M, X))}`;
+      ${redText('Staff signals', 'Today', 'a4staff', C.T.staff(M, X))}`;
     return shell(M, X, S, i, { eyebrow: 'Staff performance', title: 'Call partner output' }, body);
   }
   function a5(M, X, S, i) {
-    const body = card('Agent ranking by impressions', `Team average ${fmt(M.teamAvgDials)} dials`, C.H.league(M) + `<p class="dcap">${C.H.leagueNote(M)}</p>`);
+    const body = card('Agent ranking by impressions', 'Highest first', C.H.league(M) + `<p class="dcap">${C.H.leagueNote(M)}</p>`);
     return shell(M, X, S, i, { eyebrow: 'Staff league table', title: 'Agent ranking' }, body);
   }
   function a6(M, X, S, i) {
@@ -383,3 +383,4 @@
     return { avoc: avoc.join(''), audit: audit.join(''), theme: X.th };
   };
 })();
+

@@ -193,6 +193,9 @@
     /* Highlights style: the client report in the magazine look; the audit and
        sentiment report keep the dashboard layout on the same portrait page. */
     if (style === 'hl') out = { ...out, avoc: buildHighlightReports(M, o).avoc };
+    /* Progress since Day 1, once two or more days are saved. */
+    const trend = TREND.page(seriesFor(P.id, M.callDate), M, { ...o, prefix: 'v' }, style);
+    if (trend) out = { ...out, avoc: out.avoc + trend };
     const sent = buildSentimentReport(M, { ...o, style: dash ? 'dash' : 'classic', register: $('register').checked });
     return { M, out, sent, day, dash };
   }
@@ -213,6 +216,84 @@
     return `<b>${total.toLocaleString()}</b> calls from the ${esc(app.label)} app. How each answer was read:<br>` +
       order.filter(k => c.how[k]).map(k => `<b>${c.how[k].toLocaleString()}</b> ${HOW[k]}`).join('<br>');
   }
+
+  /* ---------- daily history ----------
+     The day's totals for every app and every candidate, saved in this browser
+     so reports can show progress across days (js/pages_trend.js). */
+  const HKEY = 'bravoImoHistory';
+  let history = (() => { try { const h = JSON.parse(localStorage.getItem(HKEY) || 'null'); return h && h.days ? h : { version: 1, days: {} }; } catch (e) { return { version: 1, days: {} }; } })();
+  function saveHistory() { try { localStorage.setItem(HKEY, JSON.stringify(history)); } catch (e) { /* storage full or blocked */ } renderHistory(); }
+  const dayToken = r => String(r.Date || '').trim().split(/\s+/)[0];
+  function byDay(rows) { const g = new Map(); rows.forEach(r => { const k = dayToken(r); if (!g.has(k)) g.set(k, []); g.get(k).push(r); }); return [...g.values()]; }
+  function canonicalRows(app) {
+    const match = IMO_ANSWERS.lgaMatcher(app.lgas);
+    return state.files[app.id].rows.map(r => ({ ...r, Location: match(r.Location) || r.Location }));
+  }
+  function metricOpts() { return { statusOverrides: state.overrides, reclassify: $('reclass').checked, airtimeRate: +$('rate').value, telco: state.telco }; }
+  function recordHistory() {
+    const mo = metricOpts(), now = Date.now();
+    const slot = d => (history.days[d] = history.days[d] || { apps: {}, cands: {} });
+    IMO_APPS.forEach(app => {
+      if (!state.files[app.id]) return;
+      byDay(canonicalRows(app)).forEach(rs => {
+        const M = buildMetrics(rs, IMO_PROFILE, mo); if (!M.dials || !M.callDate) return;
+        const s = slot(ymd(M.callDate)); s.apps[app.id] = TREND.counts(M); s.saved = now;
+      });
+    });
+    PROFILES.forEach(P => {
+      const rows = state.split.byCandidate[P.id].rows; if (!rows.length) return;
+      byDay(rows).forEach(rs => {
+        const M = buildMetrics(rs, P, mo); if (!M.dials || !M.callDate) return;
+        const s = slot(ymd(M.callDate)); s.cands[P.id] = TREND.counts(M); s.saved = now;
+      });
+    });
+    saveHistory();
+  }
+  /* The saved days for one candidate (or 'imo' for every app added together),
+     up to and including the day being reported. */
+  function seriesFor(id, upTo) {
+    const start = $('start').value, last = upTo ? ymd(upTo) : '9999';
+    const list = Object.keys(history.days).sort().filter(d => d <= last).map(d => {
+      const D = history.days[d]; let c = null;
+      if (id === 'imo') Object.values(D.apps || {}).forEach(x => { c = TREND.add(c, x); });
+      else c = (D.cands || {})[id];
+      return c && c.dials ? { date: d, c } : null;
+    }).filter(Boolean);
+    list.forEach((s, i) => { s.day = start ? workingDay(start, new Date(s.date + 'T12:00')).n : i + 1; });
+    return list;
+  }
+  function renderHistory() {
+    const days = Object.keys(history.days).sort();
+    const fmtD = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    $('histInfo').innerHTML = days.length
+      ? `<b>${days.length}</b> day${days.length === 1 ? '' : 's'} saved, ${fmtD(days[0])} to ${fmtD(days[days.length - 1])}.<div class="histdays">${days.slice(-7).reverse().map(d => `${fmtD(d)} · ${Object.keys(history.days[d].apps || {}).length} of 8 apps`).join('<br>')}</div>`
+      : 'No days saved yet.';
+    $('histDl').disabled = $('histClear').disabled = !days.length;
+  }
+  $('histDl').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(history)], { type: 'application/json' }));
+    a.download = `Imo_Report_History_${ymd(new Date())}.json`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+  $('histLoad').addEventListener('change', async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    try {
+      const h = JSON.parse(await f.text());
+      if (!h || !h.days) throw new Error('not a history file');
+      Object.entries(h.days).forEach(([d, v]) => {
+        const cur = history.days[d];
+        if (!cur || (v.saved || 0) >= (cur.saved || 0)) history.days[d] = { apps: { ...(cur || {}).apps, ...v.apps }, cands: { ...(cur || {}).cands, ...v.cands }, saved: Math.max(v.saved || 0, (cur || {}).saved || 0) };
+        else history.days[d] = { apps: { ...v.apps, ...cur.apps }, cands: { ...v.cands, ...cur.cands }, saved: cur.saved };
+      });
+      saveHistory(); build();
+    } catch (e) { alert('That file is not a report history file.'); }
+    ev.target.value = '';
+  });
+  $('histClear').addEventListener('click', () => {
+    if (!confirm('Delete every saved day from this browser? Download the history file first if you may need it.')) return;
+    history = { version: 1, days: {} }; saveHistory(); build();
+  });
 
   /* ---------- Imo overview: every call from every app, counted once ---------- */
   const IMO_PROFILE = {
@@ -245,7 +326,9 @@
     const D = overviewData(); if (!D || !D.M.dials) return null;
     const gd = $('generated').value ? new Date($('generated').value + 'T12:00:00') : new Date();
     const day = workingDay($('start').value, D.M.callDate);
-    return { html: buildImoOverview(D, { day: day.n, generated: gd }), D, day };
+    const o = { day: day.n, generated: gd };
+    const html = buildImoOverview(D, o) + TREND.page(seriesFor('imo', D.M.callDate), D.M, { ...o, prefix: 'ov' }, 'hl');
+    return { html, D, day };
   }
   function renderOverview() {
     captureEditsIn($('rep-imo'), 'imo', 'imo');
@@ -264,6 +347,7 @@
     persist();
     state.split = splitByCandidate(Object.fromEntries(Object.entries(state.files).map(([k, f]) => [k, f.rows])), { statusOverrides: state.overrides });
     fillCandidates();
+    recordHistory();
     renderOverview();
     $('pdfBundle').disabled = false;
     const P = profile();
@@ -481,6 +565,7 @@
   });
 
   /* ---------- start ---------- */
+  renderHistory();
   setPageSize($('style').value !== 'classic');
   renderSlots();
   fillCandidates();

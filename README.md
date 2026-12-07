@@ -79,6 +79,32 @@ Each answer becomes Positive (or Volunteer, if the agent chose Volunteer), Negat
 
 **Checking the reading:** for a candidate on a shared app, **Download answers read from shared calls (CSV)** lists every call with each candidate's answer and how it was read.
 
+## Progress across days
+
+Every time reports are built, the day's totals for every app and every candidate are saved in this browser. Once two or more days are saved:
+
+* each client report gains a **Progress since Day 1** page, in the chosen style, showing:
+  * voters reached and supportive voters so far;
+  * support today against the day before and Day 1;
+  * a support-by-day chart;
+  * voters reached each day with a running total;
+  * a day-by-day table (Classic and Dashboard styles);
+* the **Imo overview** gains the same page for all apps added together.
+
+A day's figures are replaced if you upload that day's files again, app by app, so a late or corrected file simply updates its app. Reports for an earlier day only use the days up to that day.
+
+**Daily history** (step 7 on the left) shows which days are saved:
+
+* **Download history file** saves a copy. Do this regularly.
+* **Load history file** adds a saved copy, for example on another computer.
+* **Clear history** removes every saved day from this browser.
+
+History lives in the browser where the reports were built. If several people build reports, share the history file, or have one person build them.
+
+## The LGA map
+
+The client report's **Where support is strongest** page shows the candidate's LGAs on a map of Imo, each shaded by its support rate, with neighbouring LGAs shown faintly. In the Classic and Dashboard styles it replaces the ward bubble chart, which stays in the internal audit. The Imo overview shows all 27 LGAs. Boundaries come from geoBoundaries (www.geoboundaries.org), Nigeria ADM2, CC BY 4.0, simplified in `js/imo_map.js`.
+
 ## Wrong number
 
 **Wrong number** is a disposition of its own. Someone answered, so it counts as a contact: a wrong number is included in voters reached (impressions), next to Inapplicable. It is never counted as support. A call becomes Wrong number when:
@@ -111,6 +137,8 @@ css/imo.css        upload slots and the all-candidates bundle
 js/profiles.js     the 8 apps, the 12 candidates, LGA colours
 js/answers.js      reads shared calls for each candidate
 js/pages_hl.js     Highlights style pages and the Imo overview
+js/pages_trend.js  Progress since Day 1 pages and the saved daily totals
+js/map.js          LGA map; js/imo_map.js holds the Imo LGA outlines
 css/hl.css         Highlights style design
 js/app.js          file loading, settings, PDF and CSV downloads
 js/rules.js        statuses, keywords, thresholds (unchanged rules, plus UNDECIDED)

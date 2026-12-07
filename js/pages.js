@@ -76,7 +76,7 @@
     const bub = CH.wardBubbles(W.top, 510, 400, M.supportRate, X.colorOf, legend);
     return `<div class="row g-support">
         ${card('Support rate by ward', `Positive + Volunteer as % of voters engaged · colour = LGA${W.omitted > 0 ? ` · ${R.maxWardsShown} largest wards` : ''}`, bars)}
-        ${card('Reach × Support × Persuadables', 'Interrelationship of the three ward drivers', bub + `<p class="cap">Wards to the <b>right</b> are where we have talked to the most voters; wards <b>higher up</b> are warmer; <b>bigger bubbles</b> hold more undecided and call back voters still to be won.</p>`)}
+        ${prefix === 'v2' ? card('Support on the map', 'Each LGA shaded by its support rate · darker = stronger', C.H.map(M, X, 510, 390)) : card('Reach × Support × Persuadables', 'Interrelationship of the three ward drivers', bub + `<p class="cap">Wards to the <b>right</b> are where we have talked to the most voters; wards <b>higher up</b> are warmer; <b>bigger bubbles</b> hold more undecided and call back voters still to be won.</p>`)}
       </div>
       ${panel('Ward signals', prefix + 'wardsig', C.T.wardsig(M, X), 'wide')}`;
   }

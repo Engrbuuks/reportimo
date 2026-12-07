@@ -190,7 +190,7 @@
       body += `<text transform="translate(${cx + 4} ${top + ph + 10}) rotate(-38)" font-size="11" text-anchor="end" fill="${INK}">${esc(a.short)}</text>`;
     });
     body += `<line x1="${L}" x2="${L + pw}" y1="${ys(M.teamAvgDials)}" y2="${ys(M.teamAvgDials)}" stroke="#B88A00" stroke-dasharray="6 4" stroke-width="1.2"/>`;
-    body += T(L + pw - 4, ys(M.teamAvgDials) - 5, `Team average ${Math.round(M.teamAvgDials)} dials`, { anchor: 'end', size: 11, fill: '#B88A00' });
+    body += T(L + pw - 4, ys(M.teamAvgDials) - 5, `Team average`, { anchor: 'end', size: 11, fill: '#B88A00' });
     body += `<line x1="${L}" x2="${L + pw}" y1="${top + ph}" y2="${top + ph}" stroke="${AXIS}"/>`;
     const lx = L + pw * 0.38;
     [['Dials (at or above team average)', '#2EA44F'], ['Dials (below team average)', '#E23B4E'], ['Voters reached', brand]].forEach((it, i) => { const x = lx - 90 + i * 230; body += `<rect x="${x}" y="2" width="22" height="11" fill="${it[1]}"/>` + T(x + 28, 11, it[0], { size: 11.5 }); });

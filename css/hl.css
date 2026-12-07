@@ -69,3 +69,10 @@
 .editing .hlpage .ed:focus { box-shadow: 0 0 0 2px #FFD200; }
 .stage .hlpage { margin: 0 auto 22px; box-shadow: 0 6px 24px rgba(30, 15, 70, .25); }
 @media print { .stage .hlpage { margin: 0; box-shadow: none; } .editing .hlpage .ed:hover, .editing .hlpage .ed:focus { box-shadow: none !important; } }
+.hmaprow { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: center; }
+.hmaprow.ov { grid-template-columns: 370px 1fr; align-items: start; }
+.hlgalist { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; font-size: 9.4px; }
+.hlgalist div { display: grid; grid-template-columns: 1fr 34px; padding: 2.2px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+.hlgalist b { font-weight: 500; }
+.hlgalist span { text-align: right; opacity: .8; }
+.hlgalist em { text-align: right; font-style: normal; font-weight: 700; color: var(--acc); }

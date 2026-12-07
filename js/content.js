@@ -82,12 +82,11 @@
     ];
   }
   function auditKpis(M, X) {
-    const agents = M.agents.length;
     return [
-      ['Total dials', fmt(M.dials), `About <b>${fmt(M.teamAvgDials)}</b> per call partner`, X.th.brand],
+      ['Total dials', fmt(M.dials), 'Every number dialled today', X.th.brand],
       ['Voters reached', fmt(M.impressions), `${pct(M.reachRate, 1)} of dials produced an impression`, '#2EA44F'],
       ['Supportive voters', fmt(M.supportive), `${pct(M.supportRate, 1)} of voters reached`, '#2EA44F'],
-      ['Call agents', fmt(agents), `Covering ${M.lgaList.filter(l => l.dials > 0).length} LGAs and ${M.wardList.filter(w => w.dials > 0).length} wards`, X.th.brand],
+      ['Coverage', `${fmt(M.lgaList.filter(l => l.dials > 0).length)} LGAs`, `${fmt(M.wardList.filter(w => w.dials > 0).length)} wards called today`, X.th.brand],
       ['Avg call duration', Math.round(M.avgCall) + 's', `${fmt(M.talkMinutes)} talk minutes in total`, '#3B82F6'],
       ['Airtime used', naira(M.airtime), `${naira(M.costPerDial, 2)} per dial (impressions only)`, '#E0A800'],
       ['Cost per voter reached', naira(M.costPerReached, 2), 'Airtime ÷ voters with an impression', '#E0A800'],
@@ -152,7 +151,7 @@
     const sr = M.agents.filter(a => a.imp >= 30).map(a => a.supportRate);
     const spread = sr.length > 1 ? [Math.min(...sr), Math.max(...sr)] : null;
     return bullets([
-      `${M.agents.length} call partners made ${hl(fmt(M.dials))} dials (about ${fmt(M.teamAvgDials)} each), ${M.reachRate < 0.6 ? 'but only' : 'and'} ${hl(pct(M.reachRate))} of dials became a conversation. ${fmt(M.cls.notreachable)} numbers were unreachable.`,
+      `The team made ${hl(fmt(M.dials))} dials, ${M.reachRate < 0.6 ? 'but only' : 'and'} ${hl(pct(M.reachRate))} of dials became a conversation. ${fmt(M.cls.notreachable)} numbers were unreachable.`,
       `${hl(pct(M.supportRate))} of voters reached are supportive; negatives are just ${hl(pct(M.negativeRate, 1))}.`,
       `Each supportive voter cost ${hl(naira(M.costPerSupportive, 2))} in airtime.`,
       spread ? (spread[1] - spread[0] > 0.3 ? `Agent coding is inconsistent (support rates of ${pct(spread[0])} to ${pct(spread[1])}); a calibration session is needed.` : `Agent coding is consistent (support rates between ${pct(spread[0])} and ${pct(spread[1])}).`) : ''
@@ -182,7 +181,7 @@
     const gaps = A.filter(a => a.feedbackRate < R.feedbackGapThreshold);
     return bullets([
       `${hl('Top 3 by impressions:')} ${top3}.`,
-      (below.length ? `${hl('Well below team average:')} ${below.map(a => `${esc(a.name)} (${a.dials} dials)`).join(', ')} made under 80% of the ${fmt(M.teamAvgDials)} dial average. ` : `${hl('Output:')} every call partner was within 80% of the ${fmt(M.teamAvgDials)} dial team average. `) + (early.length ? `${hl('Early finish:')} ${early.map(a => `${esc(a.name)} stopped calling at ${hhmm(a.last)}`).join('. ')}.` : ''),
+      (below.length ? `${hl('Well below team average:')} ${below.map(a => `${esc(a.name)} (${a.dials} dials)`).join(', ')} made under 80% of the team average. ` : `${hl('Output:')} every call partner was within 80% of the team average. `) + (early.length ? `${hl('Early finish:')} ${early.map(a => `${esc(a.name)} stopped calling at ${hhmm(a.last)}`).join('. ')}.` : ''),
       fast ? `${hl('Speed vs depth:')} ${esc(fast.name)} logged ${fast.dials} dials at about ${Math.round(fast.dialsPerHour)} an hour, averaging ${Math.round(fast.avgCall)}s per call against a team average of ${Math.round(M.avgCall)}s.` : '',
       `${hl('Feedback gaps:')} ${gaps.length ? `${plural(gaps.length, 'agent')} recorded feedback on fewer than ${pct(R.feedbackGapThreshold)} of their conversations.` : 'every agent recorded feedback on most conversations.'}`
     ]);
@@ -251,7 +250,7 @@
     const rows = A.map((a, i) => `<tr><td>${i + 1}</td><td class="an">${esc(a.name)}</td><td>${a.dials}</td><td>${pct(a.vsAvg)}</td><td class="imp">${a.imp}</td><td>${pct(a.reach)}</td><td>${a.c.positive}</td><td>${a.c.volunteer}</td><td>${a.c.undecided}</td><td>${a.c.negative}</td><td>${a.c.followup}</td><td>${pct(a.supportRate)}</td><td>${Math.round(a.avgCall)}s</td><td>${Math.round(a.talkMin)}</td><td>${pct(a.feedbackRate)}</td><td>${hhmm(a.first)} to ${hhmm(a.last)}</td><td>${Math.round(a.dialsPerHour)}</td></tr>`).join('');
     return `<table class="rank ${cls}${A.length > 22 ? ' dense' : ''}"><tr><th>#</th><th class="an">Agent</th><th>Dials</th><th>vs avg</th><th>Impressions</th><th>Reach %</th><th>Pos</th><th>Vol</th><th>Und</th><th>Neg</th><th>F up</th><th>Support %</th><th>Avg call</th><th>Talk min</th><th>Feedback %</th><th>Active</th><th>Dials/hr</th></tr>${rows}</table>`;
   };
-  H.leagueNote = M => `Ranked by <b>impressions</b> (voters reached), highest first; ties broken by support rate. Non impressions are not counted in the ranking. vs avg compares each call partner's dials with today's team average of ${fmt(M.teamAvgDials)}. Feedback % is measured on conversations only.`;
+  H.leagueNote = M => `Ranked by <b>impressions</b> (voters reached), highest first; ties broken by support rate. Non impressions are not counted in the ranking. vs avg compares each call partner's dials with today's team average. Feedback % is measured on conversations only.`;
   H.activity = (M, base, cls = '') => {
     const A = M.agents;
     const mx = Math.max(1, ...M.agentSlots.flat());
@@ -269,6 +268,15 @@
     return `<table class="wheat"><tr><th></th>${cols.map(c => `<th>${c.label}</th>`).join('')}</tr>${rows}</table>`;
   };
   H.defs = X => X.impClasses.map(cl => `<div class="def"><i style="background:${cl.color}"></i><b>${cl.label}</b> · ${esc(cl.def)}</div>`).join('');
+
+  /* The candidate's LGAs on the Imo map, shaded by support rate (js/map.js). */
+  H.map = (M, X, w, h, o = {}) => {
+    if (!window.lgaMap) return '';
+    const values = {};
+    M.lgaList.filter(l => l.imp > 0).forEach(l => { values[l.key] = { v: l.supportRate, text: pct(l.supportRate) }; });
+    const mixC = (a, b, t) => { const p = x => parseInt(x.slice(1), 16), A = p(a), B = p(b); return '#' + [16, 8, 0].map(s => Math.round(((A >> s) & 255) + ((((B >> s) & 255) - ((A >> s) & 255)) * t)).toString(16).padStart(2, '0')).join(''); };
+    return window.lgaMap(values, { w, h, focus: X.P.lgas.map(l => l.name), from: mixC(X.th.brandSoft, X.th.brand, .15), to: X.th.brandStrong, title: 'Support rate (Positive + Volunteer)', ...o });
+  };
 
   window.CONTENT = {
     util: { esc, pct, fmt, naira, hl, bold, ed, hhmm, longDate, shortDate, share, plural, bullets, signed, hr },

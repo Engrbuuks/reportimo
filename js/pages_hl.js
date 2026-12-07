@@ -92,6 +92,14 @@
     return `<svg class="sky" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".30"/><stop offset="1" stop-color="${col}" stop-opacity=".02"/></linearGradient></defs><path d="${d}" fill="url(#skyg)"/><path d="${line}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width="2"/></svg>`;
   }
 
+  /* The LGA map drawn for a dark page. */
+  function darkMap(M, L, w, h, focus, o = {}) {
+    if (!window.lgaMap) return '';
+    const values = {};
+    M.lgaList.filter(l => l.imp > 0 && (!focus || focus.includes(l.key))).forEach(l => { values[l.key] = { v: l.supportRate, text: pct(l.supportRate) }; });
+    return window.lgaMap(values, { w, h, focus, from: mixC(L.bgMid, '#FFFFFF', .22), to: L.accent, other: mixC(L.bgTop, '#FFFFFF', .07), line: L.bgTop, ink: '#FFFFFF', inkOnLight: '#14193A', legendInk: '#FFFFFF', edge: 'rgba(255,255,255,.35)', title: 'Support rate', ...o });
+  }
+
   /* ---------- page frame ---------- */
   let pageNo = 0;
   function page(L, o, body) {
@@ -156,8 +164,9 @@
     const W = C.wardFacts(M);
     const wards = [...W.top].sort((a, b) => b.supportRate - a.supportRate).slice(0, 12);
     pages.push(page(L, { run, right: date, title: 'Where support is strongest', sub: 'Support rate: Positive and Volunteer as a share of voters engaged', foot }, `
-      <div class="hsec"><div class="hsect">${icon('pin', 'var(--acc)', 26)} By LGA</div>
-        ${hBars(lgas.map(l => ({ label: l.key, v: l.supportRate, note: `${pct(l.supportRate)} · n=${fmt(l.imp)}`, color: X.colorOf(l.key) })), 690, { labW: 150, noteW: 96, max: 1, barH: 16, gap: 10 })}
+      <div class="hsec hmaprow"><div>${darkMap(M, L, 330, 250, P.lgas.map(l => l.name))}</div>
+        <div><div class="hsect">${icon('pin', 'var(--acc)', 26)} By LGA</div>
+        ${hBars(lgas.map(l => ({ label: l.key, v: l.supportRate, note: `${pct(l.supportRate)} · n=${fmt(l.imp)}`, color: lift(X.colorOf(l.key)) })), 340, { labW: 120, noteW: 84, max: 1, barH: 14, gap: 10 })}</div>
       </div>
       <div class="hsec"><div class="hsect">${icon('grid', 'var(--acc)', 26)} Warmest wards${W.omitted > 0 ? ' <small>(wards with the most conversations)</small>' : ''}</div>
         ${hBars(wards.map(w => ({ label: w.label, v: w.supportRate, note: `${pct(w.supportRate)} · n=${fmt(w.imp)}`, color: L.accent })), 690, { labW: 200, noteW: 96, max: 1, barH: 12, gap: 8 })}
@@ -209,6 +218,31 @@
     return { avoc: pages.join(''), theme: th };
   };
 
+  /* ---------- progress across days (js/pages_trend.js supplies the parts) ---------- */
+  window.buildHighlightProgress = function (rows, M, X, parts) {
+    const P = X.P, imo = P.id === 'imo', L = imo ? IMO_LOOK : lookFor(X.th);
+    const date = longDate(M.callDate);
+    const run = imo ? `Imo Voters Engagement · Day ${X.day} · Bravo's Submission` : `Voters Engagement · Day ${X.day} · ${P.submissionLabel}`;
+    const foot = imo ? 'Bravo AEMS · All 8 calling apps' : `${P.candidateTitle} ${P.candidateName} · ${P.constituency}`;
+    const k = { a: L.accent, b: '#FFFFFF', bar: 'rgba(255,255,255,.22)', grid: 'rgba(255,255,255,.14)', mute: 'rgba(255,255,255,.72)', ink: '#FFFFFF' };
+    const K = parts.kpis, last = rows[rows.length - 1];
+    return page(L, { run, right: date, title: `Progress since Day ${rows[0].day}`, sub: `${fmt(rows.length)} days recorded · Day ${rows[0].day} to Day ${last.day}`, face: imo ? '' : P.candidateFace, foot }, `
+      <div class="hrow two">
+        ${stat(K[1][1], `${acc('voters reached so far')}, ${K[1][2]}`, { icon: 'phone', small: true })}
+        ${stat(K[2][1], `${acc('supportive voters so far')}, ${K[2][2]}`, { icon: 'people', small: true })}
+      </div>
+      <div class="hrow two">
+        ${stat(K[3][1], `${acc('support today')}, ${K[3][2]}`, { icon: 'up', small: true })}
+        ${stat(K[4][1], `${acc('net support today')}, ${K[4][2]}`, { icon: 'scale', small: true })}
+      </div>
+      <div class="hsec"><div class="hsect">${icon('target', 'var(--acc)', 24)} Support by day</div>${parts.line(k)}</div>
+      <div class="hsec"><div class="hsect">${icon('grid', 'var(--acc)', 24)} Voters reached, each day and in total</div>${parts.bars(k)}</div>
+      <div class="hboxes">
+        ${box1(parts.summary, { icon: 'chat' })}
+        ${box2(K[5][1], `change in support rate since Day ${rows[0].day}`, { icon: 'up' })}
+      </div>`);
+  };
+
   /* ---------- the Imo overview: every call across all apps ---------- */
   /* D = { M: all calls, apps: [{ app, M }], cands: [{ P, M }] } */
   window.buildImoOverview = function (D, opts) {
@@ -220,12 +254,11 @@
     const all = [...R.impressionClasses, ...R.nonImpressionClasses].map(k => ({ key: k.key, label: k.label, color: k.color === 'THEME' ? '#7E57C2' : k.color }));
     const pages = [];
     const apps = D.apps.filter(a => a.M && a.M.dials);
-    const agents = M.agents.length;
 
     // 1. Highlights of the day
     pages.push(page(L, { run, right: date, title: 'Highlights of the day', sub: `Imo State · ${apps.length} calling app${apps.length === 1 ? '' : 's'} · ${D.cands.filter(x => x.M).length} candidates`, foot, sky: skyline(M, L.accent) }, `
       <div class="hrow two">
-        ${stat(`${fmt(M.dials)} dials`, `made across all apps today by ${acc(fmt(agents) + ' call partners')}`)}
+        ${stat(`${fmt(M.dials)} dials`, `made across ${acc('all calling apps')} today`)}
         ${stat(`${fmt(M.impressions)}`, `${acc('voters reached')}, ${pct(M.reachRate, 1)} of dials ended in a conversation`, { icon: 'phone' })}
       </div>
       <div class="hrow two">
@@ -266,8 +299,9 @@
         <table class="htab cand"><tr><th>Candidate</th><th>Calls</th><th>Engaged</th><th>Positive</th><th>Volunteer</th><th>Undecided</th><th>Negative</th><th>Support</th><th>Net</th></tr>
         ${cands.map(x => `<tr><td>${esc(x.P.shortName)}<small>${esc(x.P.constituency.replace(/ (Federal|State) Constituency| Senatorial District/, ''))}</small></td><td>${fmt(x.M.dials)}</td><td>${fmt(x.M.impressions)}</td><td>${fmt(x.M.cls.positive)}</td><td>${fmt(x.M.cls.volunteer)}</td><td>${fmt(x.M.cls.undecided)}</td><td>${fmt(x.M.cls.negative)}</td><td class="acc">${pct(x.M.supportRate)}</td><td>${signed(x.M.netSupport)}</td></tr>`).join('')}</table>
       </div>
-      <div class="hsec"><div class="hsect">${icon('pin', 'var(--acc)', 26)} LGAs called <small>dials · reach · support</small></div>
-        <div class="hlgas">${lgas.map(l => `<div class="hlga"><b>${esc(l.key)}</b><span>${fmt(l.dials)} dials</span><span>${pct(l.reach)} reach · <em>${pct(l.supportRate)}</em> support</span></div>`).join('')}</div>
+      <div class="hsec hmaprow ov"><div>${darkMap(M, L, 360, 340, null, { full: true, fontSize: 8.2 })}</div>
+        <div><div class="hsect">${icon('pin', 'var(--acc)', 26)} LGAs called <small>support rate, highest first</small></div>
+        <div class="hlgalist">${[...lgas].sort((a, b) => b.supportRate - a.supportRate).map(l => `<div><b>${esc(l.key)}</b><em>${pct(l.supportRate)}</em></div>`).join('')}</div></div>
       </div>`));
     return pages.join('');
   };
