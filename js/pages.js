@@ -53,7 +53,7 @@
     const legend = X.impClasses.map(cl => `<div class="lg"><i style="background:${cl.color}"></i>${cl.label} ${fmt(c[cl.key])} (${pct(share(c[cl.key], M.impressions), 1)})</div>`).join('');
     const lgas = F.lgas, two = F.two;
     const ttl = two ? `${lgas[0].key} vs ${lgas[1].key}` : 'LGA comparison';
-    const rows = [...lgas].sort((a, b) => b.supportRate - a.supportRate).map(l => ({ label: l.key, note: 'n=' + fmt(l.imp), segs: X.impClasses.map(cl => ({ v: l.c[cl.key], color: cl.color, dark: cl.key === 'undecided' })) }));
+    const rows = [...lgas].sort((a, b) => b.supportRate - a.supportRate).slice(0, 12).map(l => ({ label: l.key, note: 'n=' + fmt(l.imp), segs: X.impClasses.map(cl => ({ v: l.c[cl.key], color: cl.color, dark: cl.key === 'undecided' })) }));
     const many = rows.length > 3;
     const stack = CH.stack100(rows, many ? 560 : 470, { labelW: many ? 118 : 86, noteW: 54, barH: many ? 15 : 30, gap: many ? 5 : 20, legendSize: many ? 10 : 10.5, legend: X.impClasses.map(cl => ({ label: cl.label, color: cl.color })) });
     const cardsL = two ? [lgas[0], lgas[1]] : [F.best, F.worst].filter((v, i, a) => v && a.indexOf(v) === i);
@@ -61,7 +61,7 @@
     return `<div class="kpis six">${C.glanceKpis(M, X).map(kpi).join('')}</div>
       <div class="row g-glance">
         ${card('Voter impressions', 'All six impression classes', `<div class="donutwrap">${donut}<div class="lgs">${legend}</div></div>`)}
-        ${card(ttl, many ? 'Impression mix by LGA · highest support first' : 'Impression mix by LGA', `<div class="stackwrap">${stack}</div>${many ? '' : `<div class="lgacards">${lgaCards}</div>`}`)}
+        ${card(ttl, many ? (lgas.length > 12 ? 'Impression mix · the 12 LGAs with the highest support' : 'Impression mix by LGA · highest support first') : 'Impression mix by LGA', `<div class="stackwrap">${stack}</div>${many ? '' : `<div class="lgacards">${lgaCards}</div>`}`)}
       </div>
       ${panel(`What Day ${X.day} tells us`, prefix + 'tells', C.T.tells(M, X), 'wide')}
       <div class="defs">${C.H.defs(X)}</div>`;

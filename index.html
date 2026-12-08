@@ -66,7 +66,7 @@
 
     <section class="step">
       <h3><i>5</i> Imo overview</h3>
-      <p class="note" style="margin-top:0">One dashboard with every call from all 8 apps added together. Each call is counted once, as the agent coded it.</p>
+      <p class="note" style="margin-top:0">One dashboard with every call from all the apps added together. Each call is counted once, as the agent coded it.</p>
       <div class="dl"><button id="pdfImo" disabled>Download Imo overview (PDF)</button></div>
     </section>
 
@@ -87,11 +87,17 @@
       <h3><i>7</i> Daily history</h3>
       <div id="histInfo" class="info"></div>
       <div class="dl">
-        <button id="histDl" class="ghost">Download history file</button>
-        <label class="filebtn">Load history file<input type="file" id="histLoad" accept=".json,application/json"></label>
+        <button id="histDl" class="ghost">Download history and photos</button>
+        <label class="filebtn">Load history and photos<input type="file" id="histLoad" accept=".json,application/json"></label>
         <button id="histClear" class="ghost">Clear history</button>
       </div>
-      <p class="note">Each day's totals are saved in this browser whenever reports are built. Once two days are saved, every client report and the Imo overview gain a <b>Progress since Day 1</b> page. Download the history file to keep a copy, or load it on another computer.</p>
+      <p class="note">Each day's totals are saved in this browser whenever reports are built. Once two days are saved, every client report and the Imo overview gain a <b>Progress since Day 1</b> page. Download the file (it holds the history and any photos you added) to keep a copy, or load it on another computer.</p>
+    </section>
+
+    <section class="step">
+      <h3><i>8</i> Photos</h3>
+      <p class="note" style="margin-top:0">Add or replace a photo for any candidate, or the cover photo. Photos are resized and kept in this browser, and used in every report straight away. A head and shoulders photo works best.</p>
+      <div id="photos" class="photos"></div>
     </section>
 
     <p class="privacy">Everything runs inside this browser. The call files are never uploaded anywhere.</p>

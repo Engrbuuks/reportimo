@@ -5,7 +5,7 @@
   hairline dividers and two coloured call-out blocks.
 
   buildHighlightReports(M, opts)  the client report for one candidate (3 pages)
-  buildImoOverview(D, opts)       every call across all 8 apps together (3 pages)
+  buildImoOverview(D, opts)       every call across all apps together (3 pages)
 
   The numbers and the written commentary come from js/content.js, so they
   match the Classic and Dashboard styles exactly.
@@ -120,6 +120,34 @@
   const box2 = (big, html, o = {}) => `<div class="hbox b2 ${o.cls || ''}"><div class="b2big">${big}</div><div class="btxt">${html}</div>${o.icon ? icon(o.icon, 'rgba(255,255,255,.45)', 64, 1.2) : ''}</div>`;
   const acc = s => `<b class="acc">${s}</b>`;
 
+  /* ---------- cover ----------
+     The Governor's photo (window.IMO_COVER.photo, set from js/profiles.js or the
+     Photos step) with the report title, the day and two headline numbers. */
+  function cover(L, o) {
+    const G = window.IMO_COVER || {};
+    const bg = `background: radial-gradient(90% 55% at 100% 20%, ${mixC(L.bgMid, '#FFFFFF', .14)} 0%, transparent 65%), linear-gradient(160deg, ${L.bgTop} 0%, ${L.bgMid} 60%, ${L.bgBot} 100%);`;
+    return `<section class="hlpage hcover" style="${bg}--acc:${L.accent};--box1:${L.box1};--box1ink:${onColor(L.box1)};--box2a:${L.box2a};--box2b:${L.box2b}">
+      ${o.sky || ''}
+      <header class="hrun"><span>${esc(o.run)}</span><span>${esc(o.date)}</span></header>
+      <div class="cvbody">
+        <div class="cvleft">
+          <div class="cvtop"><div class="cveye">Imo State · Voters Engagement</div>
+          <h1 class="cvtitle">${esc(o.title)}</h1>
+          <div class="cvname">${esc(o.name)}</div>
+          <div class="cvsub">${esc(o.sub)}</div></div>
+          <div class="cvday"><b>Day ${o.day}</b><span>${esc(o.date)}</span></div>
+          <div class="cvcand">${o.face ? `<div class="cvface"><img src="${o.face}" alt=""></div>` : ''}<div class="cvlogos">${o.logo ? `<img src="${o.logo}" alt="">` : ''}<img src="assets/common/bravo.png" alt=""></div></div>
+        </div>
+        ${G.photo ? `<figure class="cvphoto"><div class="cvframe"><img src="${G.photo}" alt=""></div><figcaption>${esc(G.caption || '')}</figcaption></figure>` : ''}
+      </div>
+      <div class="hboxes cvboxes">
+        ${box2(o.big1, o.lab1, { icon: o.icon1 || 'phone' })}
+        ${box1(`<div class="cvbig">${o.big2}</div>${o.lab2}`, { icon: o.icon2 || 'target' })}
+      </div>
+      <footer class="hfoot"><span>Powered by Bravo AEMS · Confidential</span><span>${esc(o.foot || '')}</span></footer>
+    </section>`;
+  }
+
   /* ---------- one candidate's client report ---------- */
   window.buildHighlightReports = function (M, opts) {
     const X = C.ctx(M, opts); pageNo = 0;
@@ -129,6 +157,11 @@
     const foot = `${P.candidateTitle} ${P.candidateName} · ${P.constituency}`;
     const F = C.lgaFacts(M);
     const pages = [];
+
+    // 0. Cover
+    pages.push(cover(L, { run, date, day: X.day, title: 'Daily Report', name: `${({ Honorable: 'Hon. ', 'Distinguished Senator': 'Sen. ', President: 'President ' })[P.candidateTitle] || ''}${P.candidateName}`, sub: P.constituency,
+      face: P.candidateFace, logo: P.partyLogo, sky: skyline(M, L.accent), foot: P.submissionLabel,
+      big1: fmt(M.impressions), lab1: 'voters engaged in conversation today', big2: pct(M.supportRate), lab2: `of voters engaged back ${esc(P.shortName)}` }));
 
     // 1. Highlights of the day
     /* Dark colours (a dark Volunteer colour) are lifted so they show on the dark page. */
@@ -150,9 +183,9 @@
       <div class="hmix"><div class="hmixt">How every conversation ended</div>${splitBar(mix, 690)}</div>
       ${(() => {
         const many = F.lgas.length > 1;
-        const list = many ? [...F.lgas].sort((a, b) => b.supportRate - a.supportRate).map(l => ({ label: l.key, v: l.supportRate, note: `${pct(l.supportRate)} · n=${fmt(l.imp)}`, color: lift(X.colorOf(l.key)) }))
+        const list = many ? [...F.lgas].sort((a, b) => b.supportRate - a.supportRate).slice(0, 12).map(l => ({ label: l.key, v: l.supportRate, note: `${pct(l.supportRate)} · n=${fmt(l.imp)}`, color: lift(X.colorOf(l.key)) }))
           : [...C.wardFacts(M).top].sort((a, b) => b.supportRate - a.supportRate).slice(0, 8).map(w => ({ label: w.label, v: w.supportRate, note: `${pct(w.supportRate)} · n=${fmt(w.imp)}`, color: L.accent }));
-        return list.length ? `<div class="hsec"><div class="hsect">${icon('pin', 'var(--acc)', 24)} Support by ${many ? 'LGA' : 'ward'}</div>${hBars(list, 690, { labW: 170, noteW: 96, max: 1, barH: 10, gap: 6 })}</div>` : '';
+        return list.length ? `<div class="hsec"><div class="hsect">${icon('pin', 'var(--acc)', 24)} Support by ${many ? 'LGA' : 'ward'}${many && F.lgas.length > 12 ? ' <small>12 strongest</small>' : ''}</div>${hBars(list, 690, { labW: 170, noteW: 96, max: 1, barH: 10, gap: 6 })}</div>` : '';
       })()}
       <div class="hboxes">
         ${box1(ed('hl-tells', C.T.tells(M, X)), { icon: 'chat' })}
@@ -166,13 +199,13 @@
     pages.push(page(L, { run, right: date, title: 'Where support is strongest', sub: 'Support rate: Positive and Volunteer as a share of voters engaged', foot }, `
       <div class="hsec hmaprow"><div>${darkMap(M, L, 330, 250, P.lgas.map(l => l.name))}</div>
         <div><div class="hsect">${icon('pin', 'var(--acc)', 26)} By LGA</div>
-        ${hBars(lgas.map(l => ({ label: l.key, v: l.supportRate, note: `${pct(l.supportRate)} · n=${fmt(l.imp)}`, color: lift(X.colorOf(l.key)) })), 340, { labW: 120, noteW: 84, max: 1, barH: 14, gap: 10 })}</div>
+        ${hBars(lgas.slice(0, 14).map(l => ({ label: l.key, v: l.supportRate, note: `${pct(l.supportRate)} · n=${fmt(l.imp)}`, color: lift(X.colorOf(l.key)) })), 340, { labW: 120, noteW: 84, max: 1, barH: lgas.length > 8 ? 9 : 14, gap: lgas.length > 8 ? 5 : 10 })}${lgas.length > 14 ? `<p class="hnone">${lgas.length - 14} more LGAs on the map.</p>` : ''}</div>
       </div>
       <div class="hsec"><div class="hsect">${icon('grid', 'var(--acc)', 26)} Warmest wards${W.omitted > 0 ? ' <small>(wards with the most conversations)</small>' : ''}</div>
         ${hBars(wards.map(w => ({ label: w.label, v: w.supportRate, note: `${pct(w.supportRate)} · n=${fmt(w.imp)}`, color: L.accent })), 690, { labW: 200, noteW: 96, max: 1, barH: 12, gap: 8 })}
       </div>
       ${lgas.length ? `<div class="hsec"><div class="hsect">${icon('up', 'var(--acc)', 26)} Where the persuadable voters are <small>undecided and call backs</small></div>
-        ${hBars([...F.lgas].sort((a, b) => b.persuadable - a.persuadable).map(l => ({ label: l.key, v: l.persuadable, note: `${fmt(l.persuadable)} · ${pct(share(l.persuadable, l.imp))}`, color: '#F7A43C' })), 690, { labW: 150, noteW: 96, barH: 11, gap: 7 })}</div>` : ''}
+        ${hBars([...F.lgas].sort((a, b) => b.persuadable - a.persuadable).slice(0, 10).map(l => ({ label: l.key, v: l.persuadable, note: `${fmt(l.persuadable)} · ${pct(share(l.persuadable, l.imp))}`, color: '#F7A43C' })), 690, { labW: 150, noteW: 96, barH: 11, gap: 7 })}</div>` : ''}
       <div class="hboxes">
         ${box1(ed('hl-wards', C.T.wardsig(M, X)), { icon: 'target' })}
         ${box2(fmt(W.pers ? W.pers.persuadable : 0), W.pers ? `persuadable voters in <b>${esc(W.pers.label)}</b>, the biggest pool to win over` : 'persuadable voters', { icon: 'up' })}
@@ -223,7 +256,7 @@
     const P = X.P, imo = P.id === 'imo', L = imo ? IMO_LOOK : lookFor(X.th);
     const date = longDate(M.callDate);
     const run = imo ? `Imo Voters Engagement · Day ${X.day} · Bravo's Submission` : `Voters Engagement · Day ${X.day} · ${P.submissionLabel}`;
-    const foot = imo ? 'Bravo AEMS · All 8 calling apps' : `${P.candidateTitle} ${P.candidateName} · ${P.constituency}`;
+    const foot = imo ? 'Bravo AEMS · All calling apps' : `${P.candidateTitle} ${P.candidateName} · ${P.constituency}`;
     const k = { a: L.accent, b: '#FFFFFF', bar: 'rgba(255,255,255,.22)', grid: 'rgba(255,255,255,.14)', mute: 'rgba(255,255,255,.72)', ink: '#FFFFFF' };
     const K = parts.kpis, last = rows[rows.length - 1];
     return page(L, { run, right: date, title: `Progress since Day ${rows[0].day}`, sub: `${fmt(rows.length)} days recorded · Day ${rows[0].day} to Day ${last.day}`, face: imo ? '' : P.candidateFace, foot }, `
@@ -250,13 +283,18 @@
     const X = C.ctx(M, opts);
     const c = M.cls, date = longDate(M.callDate);
     const run = `Imo Voters Engagement · Day ${X.day} · Bravo's Submission`;
-    const foot = 'Bravo AEMS · All 8 calling apps · Each call counted once';
+    const foot = 'Bravo AEMS · All calling apps · Each call counted once';
     const all = [...R.impressionClasses, ...R.nonImpressionClasses].map(k => ({ key: k.key, label: k.label, color: k.color === 'THEME' ? '#7E57C2' : k.color }));
     const pages = [];
     const apps = D.apps.filter(a => a.M && a.M.dials);
 
+    // 0. Cover
+    pages.push(cover(L, { run, date, day: X.day, title: 'Imo Overview', name: 'Every calling app', sub: `${apps.length} app${apps.length === 1 ? '' : 's'} · ${D.cands.filter(x => x.M && x.P.id !== 'tinubu').length} candidates and the President`,
+      face: '', logo: '', sky: skyline(M, L.accent), foot: "Bravo's Submission",
+      big1: fmt(M.dials), lab1: 'dials made across all apps today', big2: fmt(M.impressions), lab2: `voters reached, ${pct(M.reachRate, 1)} of dials`, icon2: 'people' }));
+
     // 1. Highlights of the day
-    pages.push(page(L, { run, right: date, title: 'Highlights of the day', sub: `Imo State · ${apps.length} calling app${apps.length === 1 ? '' : 's'} · ${D.cands.filter(x => x.M).length} candidates`, foot, sky: skyline(M, L.accent) }, `
+    pages.push(page(L, { run, right: date, title: 'Highlights of the day', sub: `Imo State · ${apps.length} calling app${apps.length === 1 ? '' : 's'} · ${D.cands.filter(x => x.M && x.P.id !== 'tinubu').length} candidates and the President`, foot, sky: skyline(M, L.accent) }, `
       <div class="hrow two">
         ${stat(`${fmt(M.dials)} dials`, `made across ${acc('all calling apps')} today`)}
         ${stat(`${fmt(M.impressions)}`, `${acc('voters reached')}, ${pct(M.reachRate, 1)} of dials ended in a conversation`, { icon: 'phone' })}

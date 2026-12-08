@@ -1,12 +1,12 @@
 # Bravo Imo Report Generator
 
-A web page that turns the CallSessions CSV exports from the **8 Imo apps** into daily reports for **12 candidates**. For each candidate it produces:
+A web page that turns the CallSessions CSV exports from the **8 main Imo apps** (plus the 4 merged Reps' own apps, optional) into daily reports for **12 candidates and President Bola Ahmed Tinubu**. For each candidate it produces:
 
 * **Client report (AVOC)**: 3 pages.
 * **Internal audit**: 10 pages, or 11 with a telco match file.
 * **Sentiment analysis**: 5 pages plus the feedback register.
 
-It also produces the **Imo overview**: one dashboard of every call from all 8 apps added together. Each call is counted once, as the agent coded it.
+It also produces the **Imo overview**: one dashboard of every call from all the apps added together. Each call is counted once, as the agent coded it.
 
 There are three report styles:
 
@@ -29,7 +29,11 @@ Everything runs in the browser. The call files are never uploaded anywhere.
 | Hon. Sandra Anyama | Anyama | Ideato North, Ideato South |
 | Hon. Eugene Dibiagwu | Dibiagwu | Oguta, Ohaji/Egbema, Oru West |
 | Hon. Canice Moore Nwachukwu | Nwachukwu | Oru East, Orsu, Orlu |
-| Hon. Ugonna Ozurigbo (OZB) | Ozurigbo | Isu, Njaba, Nkwerre, Nwangele |
+| Hon. Cosmas Maduba | Cosmas Nwabueze Maduba | Isu, Njaba, Nkwerre, Nwangele |
+
+**The merged Reps' own apps are declared too:** Akarachi Amadi, Tochukwu Okere, Jonas Okeke Onwuegbuchulam and Emmanuel Agasu. Their slots sit under *Merged Reps' own apps (optional)*. Upload a file there only if calls are also made on that app; those calls count for that Rep and the President, alongside the senator's-app calls.
+
+**President Tinubu is asked about on every app, last**, after the local candidates. Every call therefore carries his answer too, and he has his own reports built from all 8 apps, covering all 27 LGAs. In the candidate picker he is listed under *Asked on every app*.
 
 This list lives in `js/profiles.js` (`IMO_APPS`). Change it there if the apps or candidates change.
 
@@ -65,7 +69,8 @@ On the Mbata and Ndubueze apps, one call can ask about two candidates. The agent
 | `Mbata yes, Okere no` · `will vote for Mbata but not Okere` | By name: each part goes to the candidate it names |
 | `senator yes, rep not sure` | By role: senator, senate, distinguished / rep, reps, hon, honourable |
 | `yes to both` · `will vote for all of them` | Both candidates get the same answer |
-| `Yes, No` · `yes yes` | Answers only, read in the order asked: senator first, then the Rep |
+| `Yes, No, Yes` · `yes yes yes` | Answers only, read in the order asked: senator, then the Rep, then the President. If there are fewer answers than candidates, the last candidates count as not recorded |
+| `Tinubu yes` · `president no` | The President, by name or by the word *president* |
 | `will vote` · `the road is bad` | Names nobody, so it applies to every candidate on the call |
 | `Mbata yes` (Rep not mentioned) | No answer recorded for the Rep. That call counts as **Follow up** for the Rep, never as support |
 | `only Mbata` | Mbata Yes; the other candidate counts as **Undecided** |
@@ -114,6 +119,16 @@ The client report's **Where support is strongest** page shows the candidate's LG
 
 Inapplicable now covers only voters who can't vote, are not resident or are out of town. The words that trigger Wrong number are in `js/rules.js` under `wrongNumber`. To stop counting Wrong number as reached, move its line from `impressionClasses` to `nonImpressionClasses` in the same file.
 
+## Cover page and photos
+
+**Cover page:** in the Highlights style, every client report and the Imo overview open with a cover page. It shows the Governor's photo (Sen. Hope Uzodinma, Governor of Imo State), the report title, the day and two headline numbers. The cover photo is `assets/common/governor.jpg`, and the caption is set in `js/profiles.js` (`IMO_COVER`).
+
+**Photos (step 8):** add or replace a photo for any candidate, the President, or the cover.
+* Each photo is cropped to a square face and a portrait, resized, and used in every report straight away.
+* The × button goes back to the default photo.
+* Photos are kept in this browser, and the history file you download carries them too.
+* To make a photo permanent for everyone who opens the site, also replace `portrait.jpg` and `face.jpg` in `assets/profiles/<id>/` in the repository.
+
 ## Putting it on GitHub Pages
 
 1. Create a new repository on GitHub, for example `bravoreports-imo`.
@@ -143,7 +158,7 @@ css/hl.css         Highlights style design
 js/app.js          file loading, settings, PDF and CSV downloads
 js/rules.js        statuses, keywords, thresholds (unchanged rules, plus UNDECIDED)
 js/metrics.js, charts.js, content.js, pages*.js, sentiment.js, fit.js   the report engine, as in BravoReports
-samples/           synthetic exports for all 8 apps, for testing only
+samples/           synthetic exports for the 8 main apps, for testing only
 ```
 
 The files in `samples/` are **synthetic**. Delete them before sharing if you prefer.

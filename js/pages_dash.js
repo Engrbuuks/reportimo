@@ -208,7 +208,7 @@
     const c = M.cls, F = C.lgaFacts(M);
     const [sv, su] = splitPct(M.supportRate, 1);
     const hourly = M.hourly.filter(h => h.dials > 0);
-    const rows = [...F.lgas].sort((a, b) => b.supportRate - a.supportRate).map(l => ({ label: l.key, note: 'n=' + fmt(l.imp), segs: X.impClasses.map(cl => ({ v: l.c[cl.key], color: cl.color, dark: cl.key === 'undecided' })) }));
+    const rows = [...F.lgas].sort((a, b) => b.supportRate - a.supportRate).slice(0, 12).map(l => ({ label: l.key, note: 'n=' + fmt(l.imp), segs: X.impClasses.map(cl => ({ v: l.c[cl.key], color: cl.color, dark: cl.key === 'undecided' })) }));
     const stack = CH.stack100(rows, 340, { labelW: 128, noteW: 42, barH: rows.length > 3 ? 10 : 22, gap: rows.length > 3 ? 4 : 10, legendSize: 8.6, legend: X.impClasses.map(cl => ({ label: cl.label, color: cl.color })) });
     const best = F.best, worst = F.worst;
     const [uv, uu] = splitPct(M.undecidedRate, 1);

@@ -90,14 +90,18 @@
   function orderedAnswers(text, n) {
     const t = ' ' + text.toLowerCase().replace(/not sure|unsure/g, 'notsure').replace(/don'?t know|no idea/g, 'dontknow') + ' ';
     const toks = t.split(/[\s,;:\/&|\-–+.]+|\band\b|\bthen\b/).map(x => x.trim()).filter(Boolean);
-    if (toks.length !== n || !toks.every(x => ANSWER_TOKEN.test(x))) return null;
+    /* One answer per candidate, in the order asked. Fewer answers than candidates
+       fill the first ones; the rest were not recorded. A single answer is not
+       an ordered list (it applies to everyone). */
+    if (toks.length < 2 || toks.length > n || !toks.every(x => ANSWER_TOKEN.test(x))) return null;
     return toks.map(x => /^(yes|yeah|yea|yep|ya|ok|okay|sure|positive|y)$/.test(x) ? 'positive' : /^(no|nope|nah|negative|n)$/.test(x) ? 'negative' : 'undecided');
   }
 
   const ROLE_WORDS = {
     senate: ['senator', 'senate', 'senatorial', 'distinguished', 'sen'],
     rep: ['rep', 'reps', 'representative', 'representatives', 'house of rep', 'house of reps', 'house of representatives', 'hor', 'honourable', 'honorable', 'hon', 'federal'],
-    assembly: ['assembly', 'state house']
+    assembly: ['assembly', 'state house'],
+    president: ['president', 'presidential', 'presidency', 'pres']
   };
   const BOTH = ['both', 'both of them', 'all of them', 'the two', 'two of them', 'all two', 'all the candidates', 'everybody', 'everyone', 'all candidates', 'all'];
   const ONLY = /\bonly\b|\balone\b/;
@@ -140,7 +144,7 @@
     const all = mentions(note, cands);
     if (!all.length) {
       const ord = cands.length > 1 ? orderedAnswers(note, cands.length) : null;
-      if (ord) { cands.forEach((c, i) => { res[c.id] = { verdict: ord[i], text: note, how: 'order' }; }); return res; }
+      if (ord) { cands.forEach((c, i) => { res[c.id] = i < ord.length ? { verdict: ord[i], text: note, how: 'order' } : { verdict: null, text: '', how: 'missing' }; }); return res; }
       const v = stanceOf(note);
       cands.forEach(c => { res[c.id] = { verdict: v, text: note, how: 'all' }; });
       return res;
@@ -235,7 +239,7 @@
           let status, text, how = a.how;
           if (procedural) { status = r.Status; text = fb; how = 'call'; }
           else if (a.verdict) {
-            status = STATUS_OF[a.verdict === 'positive' && cls === 'volunteer' ? 'volunteer' : a.verdict];
+            status = STATUS_OF[a.verdict === 'positive' && cls === 'volunteer' && c.role !== 'president' ? 'volunteer' : a.verdict];
             text = a.text;
           } else if (a.how === 'missing') { status = STATUS_OF.followup; text = ''; }
           else { status = r.Status; text = fb; how = 'outcome'; }

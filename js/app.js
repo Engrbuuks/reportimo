@@ -27,10 +27,11 @@
   function fillCandidates() {
     const cur = $('profile').value || saved.profile || PROFILES[0].id;
     const sp = state.split && state.split.byCandidate;
-    $('profile').innerHTML = IMO_APPS.map(app => `<optgroup label="${esc(app.label)} app">${app.candidates.map(c => {
+    const any = Object.keys(state.files).length > 0;
+    $('profile').innerHTML = IMO_APPS.filter(app => !app.optional).map(app => `<optgroup label="${esc(app.label)} app">${app.candidates.filter(c => c.id !== 'tinubu').map(c => {
       const p = byId[c.id], n = sp ? sp[c.id].rows.length : 0;
       return `<option value="${p.id}">${esc(p.shortName)} · ${esc(p.constituency.replace(/ (Federal|State) Constituency| Senatorial District/, ''))}${state.files[app.id] ? ` (${n.toLocaleString()} calls)` : ' (no file yet)'}</option>`;
-    }).join('')}</optgroup>`).join('');
+    }).join('')}</optgroup>`).join('') + `<optgroup label="Asked on every app"><option value="tinubu">President Tinubu · all of Imo${any ? ` (${(sp ? sp.tinubu.rows.length : 0).toLocaleString()} calls)` : ' (no file yet)'}</option></optgroup>`;
     $('profile').value = byId[cur] ? cur : PROFILES[0].id;
   }
   const profile = () => byId[$('profile').value] || PROFILES[0];
@@ -38,11 +39,14 @@
 
   /* ---------- upload slots ---------- */
   function renderSlots() {
-    $('slots').innerHTML = IMO_APPS.map(app => {
+    const slot = app => {
       const f = state.files[app.id];
-      return `<div class="slot ${f ? 'done' : ''}" data-app="${app.id}"><div><b>${esc(app.label)}</b><span>${f ? `${esc(f.name)} · ${f.rows.length.toLocaleString()} calls` : 'No file yet'}</span></div>
+      return `<div class="slot ${f ? 'done' : ''}" data-app="${app.id}"><div><b>${esc(app.label)}</b><span>${f ? `${esc(f.name)} · ${f.rows.length.toLocaleString()} calls` : app.optional ? 'Only if calls are made on this app' : 'No file yet'}</span></div>
         <div class="acts"><label class="pick">${f ? 'Replace' : 'Choose'}<input type="file" accept=".csv,text/csv" data-app="${app.id}"></label>${f ? `<button class="rm" data-app="${app.id}" title="Remove this file">×</button>` : ''}</div></div>`;
-    }).join('');
+    };
+    const opt = IMO_APPS.filter(a => a.optional), openOpt = opt.some(a => state.files[a.id]);
+    $('slots').innerHTML = IMO_APPS.filter(a => !a.optional).map(slot).join('') +
+      `<details class="opt"${openOpt ? ' open' : ''}><summary>Merged Reps' own apps (${opt.length}, optional)</summary><p>These Reps are called on the senator's app. Their own apps are declared too: upload a file here only if calls are also made on that app. Those calls count for the Rep and the President.</p><div class="slots">${opt.map(slot).join('')}</div></details>`;
     $('slots').querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener('change', ev => { if (ev.target.files[0]) loadFiles([...ev.target.files], inp.dataset.app); }));
     $('slots').querySelectorAll('.rm').forEach(b => b.addEventListener('click', () => { delete state.files[b.dataset.app]; afterFiles(); }));
     $('slots').querySelectorAll('.slot').forEach(sl => {
@@ -207,14 +211,72 @@
   };
   function readSummary(P) {
     const c = state.split.byCandidate[P.id];
+    const order0 = ['name', 'both', 'order', 'all', 'only', 'outcome', 'missing', 'call', 'single'];
+    if (P.appId === 'all') {
+      const n = Object.keys(state.files).length;
+      return `<b>${c.rows.length.toLocaleString()}</b> calls from ${n} app${n === 1 ? '' : 's'}. The President is asked last on every call. How each answer was read:<br>` +
+        order0.filter(k => c.how[k]).map(k => `<b>${c.how[k].toLocaleString()}</b> ${HOW[k]}`).join('<br>');
+    }
     const app = IMO_APPS.find(a => a.id === P.appId);
-    if (!state.files[app.id]) return `<b>No file yet</b> for the ${esc(app.label)} app.`;
+    if (!c.apps.length) return `<b>No file yet</b> for the ${esc(app.label)} app.`;
+    if (c.apps.length > 1) return `<b>${c.rows.length.toLocaleString()}</b> calls from ${c.apps.map(id => esc(IMO_APPS.find(a => a.id === id).label.replace(/ \(merged.*\)/, ' (own app)'))).join(' and ')}. How each answer was read:<br>` +
+      order0.filter(k => c.how[k]).map(k => `<b>${c.how[k].toLocaleString()}</b> ${HOW[k]}`).join('<br>');
     const shared = Object.keys(c.how).some(k => k !== 'single');
     const total = c.rows.length;
     if (!shared) return `<b>${total.toLocaleString()}</b> calls from the ${esc(app.label)} app${app.candidates.length > 1 ? ', all in LGAs where only this candidate is asked about' : ''}.`;
     const order = ['name', 'both', 'order', 'all', 'only', 'outcome', 'missing', 'call', 'single'];
     return `<b>${total.toLocaleString()}</b> calls from the ${esc(app.label)} app. How each answer was read:<br>` +
       order.filter(k => c.how[k]).map(k => `<b>${c.how[k].toLocaleString()}</b> ${HOW[k]}`).join('<br>');
+  }
+
+  /* ---------- photos ----------
+     Photos added here are resized in the browser (a square face and a portrait),
+     kept in this browser and used in place of the files in assets/profiles. */
+  const PKEY = 'bravoImoPhotos';
+  const PHOTO_DEFAULTS = Object.fromEntries(PROFILES.map(p => [p.id, { face: p.candidateFace, portrait: p.candidateImage }]));
+  PHOTO_DEFAULTS.governor = { face: IMO_COVER.photo, portrait: IMO_COVER.photo };
+  let photos = (() => { try { return JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { return {}; } })();
+  function savePhotos() {
+    try { localStorage.setItem(PKEY, JSON.stringify(photos)); return true; }
+    catch (e) { alert('This browser has no room left to keep the photo. Remove a photo you no longer need, or use smaller photos.'); return false; }
+  }
+  function applyPhotos() {
+    PROFILES.forEach(p => { const x = photos[p.id], d = PHOTO_DEFAULTS[p.id]; p.candidateFace = x ? x.face : d.face; p.candidateImage = x ? x.portrait : d.portrait; });
+    IMO_COVER.photo = photos.governor ? photos.governor.portrait : PHOTO_DEFAULTS.governor.portrait;
+  }
+  /* Square face (head at the top of tall photos) and a 4:5 portrait. */
+  function resizePhoto(file) {
+    return new Promise((res, rej) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const w = img.naturalWidth, h = img.naturalHeight;
+        const draw = (cw, ch, sx, sy, sw, sh) => { const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch); return c.toDataURL('image/jpeg', 0.86); };
+        const side = Math.min(w, h), fx = (w - side) / 2, fy = h > w * 1.08 ? Math.min((h - side) * 0.12, h - side) : (h - side) / 2;
+        let pw = w, ph = w * 1.25; if (ph > h) { ph = h; pw = h / 1.25; }
+        const px = (w - pw) / 2, py = h > ph ? Math.min((h - ph) * 0.1, h - ph) : 0;
+        URL.revokeObjectURL(url);
+        res({ face: draw(360, 360, fx, fy, side, side), portrait: draw(480, 600, px, py, pw, ph), saved: Date.now(), name: file.name });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('not an image')); };
+      img.src = url;
+    });
+  }
+  function renderPhotos() {
+    const people = [{ id: 'governor', name: 'Cover photo', note: IMO_COVER.caption }, ...PROFILES.map(p => ({ id: p.id, name: p.shortName, note: p.constituency.replace(/ (Federal|State) Constituency| Senatorial District/, '') }))];
+    $('photos').innerHTML = people.map(x => {
+      const custom = !!photos[x.id], src = x.id === 'governor' ? IMO_COVER.photo : byId[x.id].candidateFace;
+      return `<div class="photo ${custom ? 'custom' : ''}"><img src="${src}" alt=""><div><b>${esc(x.name)}</b><span>${custom ? 'Your photo' : 'Default'} · ${esc(x.note)}</span></div>
+        <div class="acts"><label class="pick">${custom ? 'Replace' : 'Add'}<input type="file" accept="image/*" data-id="${x.id}"></label>${custom ? `<button class="rm" data-id="${x.id}" title="Go back to the default">×</button>` : ''}</div></div>`;
+    }).join('');
+    $('photos').querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener('change', async ev => {
+      const f = ev.target.files[0]; if (!f) return;
+      try { photos[inp.dataset.id] = await resizePhoto(f); } catch (e) { alert('That file is not a photo this browser can open. Use a JPG or PNG.'); return; }
+      if (!savePhotos()) delete photos[inp.dataset.id];
+      applyPhotos(); renderPhotos(); if (Object.keys(state.files).length) build();
+    }));
+    $('photos').querySelectorAll('.rm').forEach(b => b.addEventListener('click', () => {
+      delete photos[b.dataset.id]; savePhotos(); applyPhotos(); renderPhotos(); if (Object.keys(state.files).length) build();
+    }));
   }
 
   /* ---------- daily history ----------
@@ -266,13 +328,13 @@
     const days = Object.keys(history.days).sort();
     const fmtD = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     $('histInfo').innerHTML = days.length
-      ? `<b>${days.length}</b> day${days.length === 1 ? '' : 's'} saved, ${fmtD(days[0])} to ${fmtD(days[days.length - 1])}.<div class="histdays">${days.slice(-7).reverse().map(d => `${fmtD(d)} · ${Object.keys(history.days[d].apps || {}).length} of 8 apps`).join('<br>')}</div>`
+      ? `<b>${days.length}</b> day${days.length === 1 ? '' : 's'} saved, ${fmtD(days[0])} to ${fmtD(days[days.length - 1])}.<div class="histdays">${days.slice(-7).reverse().map(d => `${fmtD(d)} · ${Object.keys(history.days[d].apps || {}).length} app${Object.keys(history.days[d].apps || {}).length === 1 ? '' : 's'}`).join('<br>')}</div>`
       : 'No days saved yet.';
     $('histDl').disabled = $('histClear').disabled = !days.length;
   }
   $('histDl').addEventListener('click', () => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(history)], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...history, photos })], { type: 'application/json' }));
     a.download = `Imo_Report_History_${ymd(new Date())}.json`;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   });
@@ -281,7 +343,8 @@
     try {
       const h = JSON.parse(await f.text());
       if (!h || !h.days) throw new Error('not a history file');
-      Object.entries(h.days).forEach(([d, v]) => {
+      if (h.photos) { photos = { ...photos, ...h.photos }; savePhotos(); applyPhotos(); renderPhotos(); }
+      Object.entries(h.days || {}).forEach(([d, v]) => {
         const cur = history.days[d];
         if (!cur || (v.saved || 0) >= (cur.saved || 0)) history.days[d] = { apps: { ...(cur || {}).apps, ...v.apps }, cands: { ...(cur || {}).cands, ...v.cands }, saved: Math.max(v.saved || 0, (cur || {}).saved || 0) };
         else history.days[d] = { apps: { ...v.apps, ...cur.apps }, cands: { ...v.cands, ...cur.cands }, saved: cur.saved };
@@ -316,7 +379,7 @@
     });
     if (!all.length) return null;
     const M = buildMetrics(all, IMO_PROFILE, mopts);
-    const cands = IMO_APPS.flatMap(a => a.candidates.map(c => byId[c.id])).map(P => {
+    const cands = PROFILES.map(P => {
       const rows = state.split.byCandidate[P.id].rows;
       return { P, M: rows.length ? buildMetrics(rows, P, mopts) : null };
     });
@@ -353,8 +416,7 @@
     const P = profile();
     state.shown = P.id;
     $('candInfo').innerHTML = `<div class="readbox">${readSummary(P)}</div>`;
-    const appShared = IMO_APPS.find(a => a.id === P.appId).candidates.length > 1;
-    $('csvAnswers').hidden = !appShared; $('csvAnswers').disabled = !appShared || !state.files[P.appId];
+    $('csvAnswers').hidden = false; $('csvAnswers').disabled = P.appId === 'all' ? !Object.keys(state.files).length : !state.files[P.appId];
 
     const warn = [];
     Object.entries(state.split.unknownLga).forEach(([app, m]) => {
@@ -363,7 +425,7 @@
     });
     const b = buildFor(P);
     if (!b || b.empty) {
-      clearReports(`<p class="cand-empty">${b ? 'None of this candidate\'s calls could be counted. Check the status mapping on the left.' : `There are no calls for ${esc(P.shortName)} yet. Upload the ${esc(IMO_APPS.find(a => a.id === P.appId).label)} app's export.`}</p>`);
+      clearReports(`<p class="cand-empty">${b ? 'None of this candidate\'s calls could be counted. Check the status mapping on the left.' : `There are no calls for ${esc(P.shortName)} yet. Upload ${P.appId === 'all' ? 'any app export' : `the ${esc(IMO_APPS.find(a => a.id === P.appId).label)} app's export`}.`}</p>`);
       $('warnings').innerHTML = warn.map(w => `<div class="warn">${w}</div>`).join('');
       return;
     }
@@ -494,8 +556,7 @@
     const parts = [], included = [];
     if ($('bImo').checked) { const ov = buildOverviewHtml(); if (ov) parts.push({ cand: 'imo', kind: 'imo', html: ov.html, vars: '' }); }
     let day = 1, date = null, dash = false;
-    for (const app of IMO_APPS) for (const c of app.candidates) {
-      const P = byId[c.id];
+    for (const P of PROFILES) {
       const b = buildFor(P);
       if (!b || b.empty) continue;
       included.push(P.shortName); day = b.day.n; date = b.M.callDate || date; dash = b.dash;
@@ -547,11 +608,11 @@
     })), fileName('sent').replace('_Report', '_Feedback') + '.csv');
   });
   $('csvAnswers').addEventListener('click', () => {
-    const P = profile(), app = IMO_APPS.find(a => a.id === P.appId);
-    const log = (state.split.log || {})[app.id] || [];
+    const P = profile();
+    const apps = P.appId === 'all' ? IMO_APPS.filter(a => state.files[a.id]) : [IMO_APPS.find(a => a.id === P.appId)];
     const word = { positive: 'Yes', negative: 'No', undecided: 'Undecided' };
-    const rows = log.map(e => {
-      const row = { 'Date': e.r.Date, 'Agent': e.r.Agent, 'LGA': e.r.Location, 'Ward': e.r.Ward, 'Contact': e.r.Contact, 'Phone': e.r.Phone, 'Call outcome': e.r.Status, 'Feedback': e.r.Feedback };
+    const rows = apps.flatMap(app => ((state.split.log || {})[app.id] || []).map(e => {
+      const row = { 'App': app.label, 'Date': e.r.Date, 'Agent': e.r.Agent, 'LGA': e.r.Location, 'Ward': e.r.Ward, 'Contact': e.r.Contact, 'Phone': e.r.Phone, 'Call outcome': e.r.Status, 'Feedback': e.r.Feedback };
       app.candidates.forEach(c => {
         const p = byId[c.id], x = e.read[c.id];
         row[`${p.shortName}: answer`] = !x ? 'Not asked here' : x.how === 'call' ? 'Not reached / call handling' : x.how === 'missing' ? 'Not recorded' : (word[x.verdict] || 'From call outcome');
@@ -559,12 +620,14 @@
         row[`${p.shortName}: counted as`] = !x ? '' : x.status || '';
       });
       return row;
-    });
+    }));
     const d = state.M && state.M.callDate ? datePart(state.M.callDate) : datePart(new Date());
-    downloadCsv(rows, `Answers_${app.id.toUpperCase()}_app_${d.dd}-${d.mon}-${d.yyyy}.csv`);
+    downloadCsv(rows, `Answers_${P.appId === 'all' ? 'ALL_APPS' : apps[0].id.toUpperCase() + '_app'}_${d.dd}-${d.mon}-${d.yyyy}.csv`);
   });
 
   /* ---------- start ---------- */
+  applyPhotos();
+  renderPhotos();
   renderHistory();
   setPageSize($('style').value !== 'classic');
   renderSlots();

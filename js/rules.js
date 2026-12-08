@@ -85,7 +85,7 @@ window.RULES = {
     { label: 'No visible project in area', kw: ['no project', 'nothing in', 'nothing for', 'not seen anything', "haven't seen", 'have not seen', 'no development', 'abandoned', 'nothing done'] },
     { label: 'Feels ignored / unresponsive office', kw: ['ignored', 'neglect', 'not responsive', 'unresponsive', 'never answer', 'no response', 'forgotten', 'abandon us', 'does not pick', "doesn't pick"] },
     { label: 'Unfulfilled promises', kw: ['promise', 'promised', 'fulfil', 'fulfill', 'lied', 'lies', 'deceive', 'deceived'] },
-    { label: 'Party / governance discontent', kw: ['party', 'government', 'governance', 'hardship', 'economy', 'tinubu', 'price', 'suffering', 'bad leadership'] }
+    { label: 'Party / governance discontent', kw: ['party', 'government', 'governance', 'hardship', 'economy', 'price', 'suffering', 'bad leadership'] }
   ],
 
   /* Feedback that carries no information and should not be quoted. */
