@@ -45,7 +45,8 @@ window.IMO_LGA = {
   'Nwangele': { color: '#7C3AED' }
 };
 
-/* The 8 apps. `match` words help recognise each app's CSV from its file name.
+/* The 7 calling apps, then the own apps of candidates merged into a senator's
+   app (optional: true). `match` words help recognise each app's CSV from its file name.
    In `candidates`, lgas: 'all' means every LGA the app calls. The candidate
    listed first on an app is asked about first. */
 window.IMO_APPS = [
@@ -55,7 +56,9 @@ window.IMO_APPS = [
     candidates: [
       { id: 'mbata', lgas: 'all' },
       { id: 'amadi', lgas: ['Ikeduru', 'Mbaitoli'] },
-      { id: 'okere', lgas: ['Owerri Municipal', 'Owerri North', 'Owerri West'] }
+      { id: 'okere', lgas: ['Owerri Municipal', 'Owerri North', 'Owerri West'] },
+      /* State House of Assembly: asked after the Senate, before the President. */
+      { id: 'doris', lgas: ['Ahiazu Mbaise'] }
     ]
   },
   {
@@ -68,15 +71,15 @@ window.IMO_APPS = [
     ]
   },
   { id: 'nwogu', label: 'Hon. Mathew Nwogu', match: ['nwogu', 'mathew', 'matthew'], lgas: ['Aboh Mbaise', 'Ngor Okpala'], candidates: [{ id: 'nwogu', lgas: 'all' }] },
-  { id: 'doris', label: 'Hon. Doris Anyanwu', match: ['doris', 'anyanwu'], lgas: ['Ahiazu Mbaise'], candidates: [{ id: 'doris', lgas: 'all' }] },
   { id: 'anyama', label: 'Hon. Sandra Anyama', match: ['anyama', 'sandra'], lgas: ['Ideato North', 'Ideato South'], candidates: [{ id: 'anyama', lgas: 'all' }] },
   { id: 'dibiagwu', label: 'Hon. Eugene Dibiagwu', match: ['dibiagwu', 'eugene'], lgas: ['Oguta', 'Ohaji/Egbema', 'Oru West'], candidates: [{ id: 'dibiagwu', lgas: 'all' }] },
   { id: 'nwachukwu', label: 'Hon. Canice Moore Nwachukwu', match: ['nwachukwu', 'canice', 'cmn'], lgas: ['Oru East', 'Orsu', 'Orlu'], candidates: [{ id: 'nwachukwu', lgas: 'all' }] },
   { id: 'maduba', label: 'Hon. Cosmas Maduba', match: ['maduba', 'cosmas'], lgas: ['Isu', 'Njaba', 'Nkwerre', 'Nwangele'], candidates: [{ id: 'maduba', lgas: 'all' }] },
-  /* Own apps of the Reps whose calls were merged into a senator's app. They are
+  /* Own apps of the candidates whose calls were merged into a senator's app. They are
      only needed if calls are also made on them; leave the slot empty otherwise. */
   { id: 'amadi', label: 'Hon. Akarachi Amadi (merged into Mbata)', optional: true, match: ['amadi', 'akarachi'], lgas: ['Ikeduru', 'Mbaitoli'], candidates: [{ id: 'amadi', lgas: 'all' }] },
   { id: 'okere', label: 'Hon. Tochukwu Okere (merged into Mbata)', optional: true, match: ['okere', 'tochukwu'], lgas: ['Owerri Municipal', 'Owerri North', 'Owerri West'], candidates: [{ id: 'okere', lgas: 'all' }] },
+  { id: 'doris', label: 'Hon. Doris Anyanwu (merged into Mbata)', optional: true, match: ['doris', 'anyanwu'], lgas: ['Ahiazu Mbaise'], candidates: [{ id: 'doris', lgas: 'all' }] },
   { id: 'okeke', label: 'Hon. Jonas Okeke Onwuegbuchulam (merged into Ndubueze)', optional: true, match: ['onwuegbuchulam', 'okeke', 'jonas'], lgas: ['Ehime Mbano', 'Ihitte/Uboma', 'Obowo'], candidates: [{ id: 'okeke', lgas: 'all' }] },
   { id: 'agasu', label: 'Hon. Emmanuel Agasu (merged into Ndubueze)', optional: true, match: ['agasu'], lgas: ['Isiala Mbano', 'Okigwe', 'Onuimo'], candidates: [{ id: 'agasu', lgas: 'all' }] }
 ];

@@ -46,7 +46,7 @@
     };
     const opt = IMO_APPS.filter(a => a.optional), openOpt = opt.some(a => state.files[a.id]);
     $('slots').innerHTML = IMO_APPS.filter(a => !a.optional).map(slot).join('') +
-      `<details class="opt"${openOpt ? ' open' : ''}><summary>Merged Reps' own apps (${opt.length}, optional)</summary><p>These Reps are called on the senator's app. Their own apps are declared too: upload a file here only if calls are also made on that app. Those calls count for the Rep and the President.</p><div class="slots">${opt.map(slot).join('')}</div></details>`;
+      `<details class="opt"${openOpt ? ' open' : ''}><summary>Merged candidates' own apps (${opt.length}, optional)</summary><p>These candidates are called on the senator's app. Their own apps are declared too: upload a file here only if calls are also made on that app. Those calls count for that candidate and the President.</p><div class="slots">${opt.map(slot).join('')}</div></details>`;
     $('slots').querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener('change', ev => { if (ev.target.files[0]) loadFiles([...ev.target.files], inp.dataset.app); }));
     $('slots').querySelectorAll('.rm').forEach(b => b.addEventListener('click', () => { delete state.files[b.dataset.app]; afterFiles(); }));
     $('slots').querySelectorAll('.slot').forEach(sl => {

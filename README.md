@@ -18,22 +18,23 @@ You can download one candidate at a time, or **all candidates together in one PD
 
 Everything runs in the browser. The call files are never uploaded anywhere.
 
-## The 8 apps and who they call for
+## The 7 apps and who they call for
 
 | App | Calls for | Where |
 |---|---|---|
-| Prince Alex Mbata (Imo East) | Alex Mbata (Senate), and the House of Reps candidate for the LGA | Mbata in all 9 LGAs; Akarachi Amadi in Ikeduru and Mbaitoli; Tochukwu Chinedu Okere in Owerri Municipal, North and West |
+| Prince Alex Mbata (Imo East) | Alex Mbata (Senate), the House of Reps candidate for the LGA, and in Ahiazu Mbaise the State Assembly candidate | Mbata in all 9 LGAs; Akarachi Amadi in Ikeduru and Mbaitoli; Tochukwu Chinedu Okere in Owerri Municipal, North and West; Doris Anyanwu (State Assembly) in Ahiazu Mbaise |
 | Sen. Patrick Ndubueze (Imo North) | Patrick Ndubueze (Senate), and the House of Reps candidate for the LGA | Ndubueze in all 6 LGAs; Jonas Okeke Onwuegbuchulam in Ehime Mbano, Ihitte/Uboma and Obowo; Emmanuel Agasu in Isiala Mbano, Okigwe and Onuimo |
 | Hon. Mathew Nwogu | Nwogu | Aboh Mbaise, Ngor Okpala |
-| Hon. Doris Anyanwu | Doris Anyanwu (state assembly) | Ahiazu Mbaise |
 | Hon. Sandra Anyama | Anyama | Ideato North, Ideato South |
 | Hon. Eugene Dibiagwu | Dibiagwu | Oguta, Ohaji/Egbema, Oru West |
 | Hon. Canice Moore Nwachukwu | Nwachukwu | Oru East, Orsu, Orlu |
 | Hon. Cosmas Maduba | Cosmas Nwabueze Maduba | Isu, Njaba, Nkwerre, Nwangele |
 
-**The merged Reps' own apps are declared too:** Akarachi Amadi, Tochukwu Okere, Jonas Okeke Onwuegbuchulam and Emmanuel Agasu. Their slots sit under *Merged Reps' own apps (optional)*. Upload a file there only if calls are also made on that app; those calls count for that Rep and the President, alongside the senator's-app calls.
+**The merged candidates' own apps are declared too:** Akarachi Amadi, Tochukwu Okere, Doris Anyanwu, Jonas Okeke Onwuegbuchulam and Emmanuel Agasu. Their slots sit under *Merged candidates' own apps (optional)*. Upload a file there only if calls are also made on that app; those calls count for that candidate and the President, alongside the senator's-app calls.
 
-**President Tinubu is asked about on every app, last**, after the local candidates. Every call therefore carries his answer too, and he has his own reports built from all 8 apps, covering all 27 LGAs. In the candidate picker he is listed under *Asked on every app*.
+**Order on a call:** Senate first, then House of Reps, then State Assembly, then the President. In Ahiazu Mbaise agents ask about Mbata, Doris Anyanwu, then President Tinubu. Agents can name Doris by name or by role ("assembly", "house of assembly", "madam", or "hon" where no Rep is asked on the call), or answer in order ("Yes, No, Yes").
+
+**President Tinubu is asked about on every app, last**, after the local candidates. Every call therefore carries his answer too, and he has his own reports built from every app, covering all 27 LGAs. In the candidate picker he is listed under *Asked on every app*.
 
 This list lives in `js/profiles.js` (`IMO_APPS`). Change it there if the apps or candidates change.
 
@@ -177,7 +178,7 @@ Inapplicable now covers only voters who can't vote, are not resident or are out 
 ```
 index.html         control panel and preview
 css/imo.css        upload slots and the all-candidates bundle
-js/profiles.js     the 8 apps, the 12 candidates, LGA colours
+js/profiles.js     the apps, the 12 candidates and the President, LGA colours
 js/answers.js      reads shared calls for each candidate
 js/pages_hl.js     Highlights style pages and the Imo overview
 js/pages_trend.js  Progress since Day 1 pages and the saved daily totals

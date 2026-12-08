@@ -1,6 +1,6 @@
 /*
   ANSWERS
-  Turns the 8 app exports into one call list per candidate.
+  Turns the app exports into one call list per candidate.
 
   On a senator's app, one call can ask about two candidates: the senator, and
   the House of Reps candidate for that LGA. The agent writes the voter's
@@ -100,7 +100,8 @@
   const ROLE_WORDS = {
     senate: ['senator', 'senate', 'senatorial', 'distinguished', 'sen'],
     rep: ['rep', 'reps', 'representative', 'representatives', 'house of rep', 'house of reps', 'house of representatives', 'hor', 'honourable', 'honorable', 'hon', 'federal'],
-    assembly: ['assembly', 'state house'],
+    /* "Hon." means the assembly candidate only on calls with no House of Reps candidate. */
+    assembly: ['assembly', 'state house', 'house of assembly', 'state assembly', 'hoa', 'madam', 'honourable', 'honorable', 'hon'],
     president: ['president', 'presidential', 'presidency', 'pres']
   };
   const BOTH = ['both', 'both of them', 'all of them', 'the two', 'two of them', 'all two', 'all the candidates', 'everybody', 'everyone', 'all candidates', 'all'];
@@ -112,7 +113,8 @@
     const out = [];
     const roles = {}; cands.forEach(c => { roles[c.role] = (roles[c.role] || 0) + 1; });
     cands.forEach(c => {
-      const words = [...c.aliases, ...(roles[c.role] === 1 ? ROLE_WORDS[c.role] || [] : [])];
+      const HON = ['honourable', 'honorable', 'hon'];
+      const words = [...c.aliases, ...(roles[c.role] === 1 ? (ROLE_WORDS[c.role] || []).filter(w => !(c.role === 'assembly' && roles.rep && HON.includes(w))) : [])];
       words.forEach(w => {
         const re = new RegExp('(^|[^a-z0-9])' + reEsc(w) + '(?=$|[^a-z0-9])', 'g');
         let m; while ((m = re.exec(t))) out.push({ at: m.index + m[1].length, end: m.index + m[1].length + w.length, ids: [c.id] });
