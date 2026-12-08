@@ -244,3 +244,16 @@
    so the cards reach the bottom of the page like a full dashboard. */
 .dmain > .drow, .dmain > .dc { flex-grow: 1; }
 .dmain > .drow { align-content: stretch; }
+
+/* Key insights page (js/insights.js) */
+.dins-top { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.dpage .igwrap { display: flex; flex-direction: column; align-items: center; }
+.dpage .iglg { font-size: 8px; gap: 2px 9px; }
+.dpage .insl { gap: 5px 10px; }
+.dpage .iih { font-size: 9px; }
+.dpage .iit { font-size: 8.4px; }
+.dpage .iin { font-size: 13px; width: 17px; }
+.dpage .ia { font-size: 9px; }
+.dpage .ia b { font-size: 9.6px; }
+.dpage .insa { grid-template-columns: 1fr 1fr; gap: 7px 14px; }
+.dpage .iih svg, .dpage .ia svg { margin: 0 !important; display: inline-block !important; }

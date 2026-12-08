@@ -4,8 +4,10 @@
   year" spread: a dark gradient page, big accent numbers, thin line icons,
   hairline dividers and two coloured call-out blocks.
 
-  buildHighlightReports(M, opts)  the client report for one candidate (3 pages)
-  buildImoOverview(D, opts)       every call across all apps together (3 pages)
+  buildHighlightReports(M, opts)  the client report for one candidate (cover + 5 pages)
+  buildImoOverview(D, opts)       every call across all apps together (cover + 5 pages)
+
+  The infographics and written findings come from js/insights.js.
 
   The numbers and the written commentary come from js/content.js, so they
   match the Classic and Dashboard styles exactly.
@@ -120,6 +122,66 @@
   const box2 = (big, html, o = {}) => `<div class="hbox b2 ${o.cls || ''}"><div class="b2big">${big}</div><div class="btxt">${html}</div>${o.icon ? icon(o.icon, 'rgba(255,255,255,.45)', 64, 1.2) : ''}</div>`;
   const acc = s => `<b class="acc">${s}</b>`;
 
+
+  /* ---------- infographics and insights (js/insights.js) ---------- */
+  const darkK = L => ({ ink: '#FFFFFF', mute: 'rgba(255,255,255,.72)', grid: 'rgba(255,255,255,.24)', track: 'rgba(255,255,255,.13)', acc: L.accent, bar: 'rgba(255,255,255,.55)', light: false });
+  const TONE = { good: '#7BC86C', watch: '#F7A43C', act: null };
+  /* "About 7 in 20": a share of twenty, for the plain-words column. */
+  const in20 = (a, b) => b ? Math.round(a / b * 20) : 0;
+  function insightList(items, id, L) {
+    return `<div class="hins">${items.map((x, i) => { const col = TONE[x.tone] || L.accent; return `<div class="hi" data-drop style="--t:${col}"><div class="hin">${String(i + 1).padStart(2, '0')}</div><div><div class="hih">${icon(x.icon in IC ? x.icon : 'star', col, 18, 1.9)}<span>${x.head}</span></div>${ed(id + i, x.text, 'div', 'hit')}</div></div>`; }).join('')}</div>`;
+  }
+  function actionTiles(items, id) {
+    return `<div class="hacts">${items.map((x, i) => `<div class="hact ${i % 3 === 0 ? 'b1' : 'b2'}">${icon(x.icon in IC ? x.icon : 'star', 'currentColor', 30, 1.4)}<div><b>${x.head}</b>${ed(id + i, x.text, 'div', 'hat')}</div></div>`).join('')}</div>`;
+  }
+  /* The zones of the focus chart, each with the places that fall in it. */
+  function zoneList(Q, L) {
+    const Z = window.INSIGHTS.ZONES;
+    return `<div class="hzones">${['push', 'battle', 'hold', 'hard'].map(z => {
+      const list = Q.L.filter(l => l.zone === z).sort((a, b) => b.imp - a.imp);
+      return `<div class="hz${z === 'push' ? ' on' : ''}"><b>${Z[z].label}</b><em>${Z[z].note}</em><span>${list.length ? list.slice(0, 6).map(l => esc(l.key)).join(', ') + (list.length > 6 ? ` +${list.length - 6}` : '') : '—'}</span></div>`;
+    }).join('')}</div>`;
+  }
+  /* Page: the day in pictures (funnel, gauges, twenty voters, hours, no contact). */
+  function picturesPage(M, X, L, meta, o = {}) {
+    const IN = window.INSIGHTS, G = IN.g, k = darkK(L), c = M.cls;
+    const fun = G.funnel(M, 380, k, { c1: mixC(L.bgMid, '#FFFFFF', .32), c2: '#3B82F6', c3: '#F2A81D', c4: '#7BC86C', rowH: 40, labW: 124 });
+    const gauges = `<div class="hgauges">${G.gauge(M.reachRate, 'of dials reached someone', k, { w: 148, color: '#FFFFFF' })}${G.gauge(M.supportAmongDecided, 'of decided voters supportive', k, { w: 148 })}</div>`;
+    const lift = col => lum(col) < .06 ? mixC(col, '#FFFFFF', .55) : col;
+    const segs = X.impClasses.map(cl => ({ label: cl.label, v: c[cl.key], color: lift(cl.color) }));
+    const open = c.undecided + c.followup;
+    const words = [
+      [in20(M.supportive, M.impressions), o.backLabel || `back ${esc(X.P.shortName)}`, L.accent],
+      [in20(open, M.impressions), 'are still open to persuasion', '#F7A43C'],
+      [in20(c.negative, M.impressions), 'are openly opposed', '#F08A5D']
+    ];
+    const non = R.nonImpressionClasses.map(k2 => ({ label: k2.label, v: c[k2.key] || 0, color: k2.color })).filter(x => x.v > 0);
+    const strip = G.hourStrip(M, 690, k, { h: 108 });
+    const H = IN.candidate(M, X, null).find(x => x.icon === 'clock');
+    return page(L, meta, `
+      <div class="hsec hfun"><div><div class="hsect">${icon('target', 'var(--acc)', 24)} From dial to supporter</div>${fun}</div>${gauges}</div>
+      <div class="hsec"><div class="hsect">${icon('people', 'var(--acc)', 24)} Out of every 20 voters ${o.engaged || 'engaged'}</div>
+        <div class="hpic"><div>${G.pictogram(segs, k, { size: 27, gx: 7, gy: 8 })}</div>
+        <div class="hwords">${words.map(([n, t, col]) => `<div><b style="color:${col}">${n}</b><span>in 20 ${t}</span></div>`).join('')}</div></div></div>
+      ${strip ? `<div class="hsec"><div class="hsect">${icon('clock', 'var(--acc)', 24)} When voters picked up <small>each column is the dials in that hour; the filled part reached someone</small></div>${strip}</div>` : ''}
+      ${non.length ? `<div class="hsec"><div class="hsect">${icon('phone', 'var(--acc)', 24)} Why ${fmt(M.nonImpressions)} calls reached no one</div>${splitBar(non, 690, { h: 18 })}</div>` : ''}
+      <div class="hboxes">
+        ${box1(H ? `${acc(H.head)}. ${H.text}` : `${acc(pct(M.reachRate))} of dials reached someone today.`, { icon: 'clock' })}
+        ${box2(fmt(M.qualified), `voters took a clear side today: ${fmt(M.supportive)} for and ${fmt(c.negative)} against`, { icon: 'scale' })}
+      </div>`);
+  }
+  /* Page: where to focus, what the day tells us and the next steps. */
+  function insightsPage(M, X, L, meta, items, acts, id, o = {}) {
+    const IN = window.INSIGHTS, k = darkK(L);
+    let Q = o.Q || IN.quadrant(M); if (!o.Q && Q.L.length < 3) Q = IN.quadrant(M, 'ward');
+    const colorOf = Q.level === 'ward' ? (() => L.accent) : (key => lum(X.colorOf(key)) < .06 ? mixC(X.colorOf(key), '#FFFFFF', .55) : X.colorOf(key));
+    const quad = Q.L.length >= 2 ? IN.g.quadrant(Q, 410, 270, k, colorOf, { labels: o.labels || 10 }) : '';
+    return page(L, meta, `
+      ${quad ? `<div class="hsec hmaprow hq2"><div><div class="hsect">${icon('target', 'var(--acc)', 24)} Where to focus <small>${Q.level === 'ward' ? 'wards' : 'LGAs'} by support and voters still open</small></div>${quad}</div>${zoneList(Q, L)}</div>` : ''}
+      <div class="hsec"><div class="hsect">${icon('chat', 'var(--acc)', 24)} What the day tells us</div>${insightList(items, id, L)}</div>
+      ${acts.length ? `<div><div class="hsect">${icon('up', 'var(--acc)', 24)} Next steps</div>${actionTiles(acts, id + 'a')}</div>` : ''}`);
+  }
+
   /* ---------- cover ----------
      The Governor's photo (window.IMO_COVER.photo, set from js/profiles.js or the
      Photos step) with the report title, the day and two headline numbers. */
@@ -191,6 +253,13 @@
         ${box1(ed('hl-tells', C.T.tells(M, X)), { icon: 'chat' })}
         ${box2(`${F.lgas.length} LGA${F.lgas.length === 1 ? '' : 's'}`, F.best && F.lgas.length > 1 ? `reached today. Strongest support in <b>${esc(F.best.key)}</b> at ${pct(F.best.supportRate)}` : `reached today, ${fmt(M.dials)} dials in all`, { icon: 'pin' })}
       </div>`));
+
+    // 1b. The day in pictures, and 1c. Key insights
+    if (window.INSIGHTS) {
+      pages.push(picturesPage(M, X, L, { run, right: date, title: 'The day in pictures', sub: `${esc(P.candidateName)} · ${esc(P.constituency)}`, face: P.candidateFace, foot }));
+      const items = window.INSIGHTS.candidate(M, X, opts.prev).slice(0, 6);
+      pages.push(insightsPage(M, X, L, { run, right: date, title: 'Key insights', sub: 'What the day tells us and what to do next', face: P.candidateFace, foot }, items, window.INSIGHTS.actions(M, X), 'hl-ins'));
+    }
 
     // 2. Where support is strongest
     const lgas = [...F.lgas].sort((a, b) => b.supportRate - a.supportRate);
@@ -315,6 +384,24 @@
         ${box2(`${apps.length} app${apps.length === 1 ? '' : 's'}`, `reporting today. The busiest was <b>${esc(apps.length ? [...apps].sort((a, b) => b.M.dials - a.M.dials)[0].app.label : '')}</b>`, { icon: 'grid' })}
       </div>`));
 
+    // 1b. The day in pictures: funnel, gauges, candidates ranked, hours
+    if (window.INSIGHTS) {
+      const G = window.INSIGHTS.g, k = darkK(L);
+      const fun = G.funnel(M, 380, k, { c1: mixC(L.bgMid, '#FFFFFF', .32), c2: '#3B82F6', c3: '#F2A81D', c4: '#7BC86C', rowH: 34, labW: 124 });
+      const cs = D.cands.filter(x => x.M && x.M.impressions > 0).sort((a, b) => b.M.supportRate - a.M.supportRate);
+      const loc = cs.filter(x => x.P.id !== 'tinubu');
+      const avg = share(loc.reduce((a, x) => a + x.M.supportive, 0), loc.reduce((a, x) => a + x.M.impressions, 0));
+      const rank = cs.length ? G.dotRank(cs.map(x => ({ label: x.P.id === 'tinubu' ? 'President Tinubu' : x.P.shortName, v: x.M.supportRate, note: `${pct(x.M.supportRate)} · n=${fmt(x.M.impressions)}`, color: x.P.id === 'tinubu' ? '#FFFFFF' : L.accent, strong: x.P.id === 'tinubu' })), 690, k, { labW: 170, noteW: 100, rowH: cs.length > 10 ? 16.5 : 21, avg: loc.length ? avg : null, avgLabel: 'Local candidates' }) : '';
+      const strip = G.hourStrip(M, 690, k, { h: 92 });
+      pages.push(page(L, { run, right: date, title: 'The day in pictures', sub: 'All apps together', foot }, `
+        <div class="hsec hfun"><div><div class="hsect">${icon('target', 'var(--acc)', 24)} From dial to supporter</div>${fun}</div><div class="hgauges">${G.gauge(M.reachRate, 'of dials reached someone', k, { w: 148, color: '#FFFFFF' })}${G.gauge(M.supportRate, 'of voters reached supportive', k, { w: 148 })}</div></div>
+        <div class="hsec"><div class="hsect">${icon('people', 'var(--acc)', 24)} Out of every 20 voters reached</div>
+          <div class="hpic"><div>${G.pictogram(R.impressionClasses.map(k2 => ({ label: k2.label, v: c[k2.key], color: k2.color === 'THEME' ? '#9C7BE0' : k2.color })), k, { size: 21, gx: 7, gy: 6 })}</div>
+          <div class="hwords sm">${[[in20(M.supportive, M.impressions), 'are supportive', L.accent], [in20(c.undecided + c.followup, M.impressions), 'are still open to persuasion', '#F7A43C'], [in20(c.negative, M.impressions), 'are openly opposed', '#F08A5D']].map(([n, t, col]) => `<div><b style="color:${col}">${n}</b><span>in 20 ${t}</span></div>`).join('')}</div></div></div>
+        ${rank ? `<div class="hsec"><div class="hsect">${icon('star', 'var(--acc)', 24)} Support by candidate <small>share of voters engaged who back each candidate</small></div>${rank}</div>` : ''}
+        ${strip ? `<div class="hsec"><div class="hsect">${icon('clock', 'var(--acc)', 24)} When voters picked up <small>dials each hour; the filled part reached someone</small></div>${strip}</div>` : ''}`));
+    }
+
     // 2. Every call outcome
     const rowsOf = list => list.map(k => k.key);
     const imp = R.impressionClasses.map(k => k.key), non = R.nonImpressionClasses.map(k => k.key);
@@ -341,6 +428,11 @@
         <div><div class="hsect">${icon('pin', 'var(--acc)', 26)} LGAs called <small>support rate, highest first</small></div>
         <div class="hlgalist">${[...lgas].sort((a, b) => b.supportRate - a.supportRate).map(l => `<div><b>${esc(l.key)}</b><em>${pct(l.supportRate)}</em></div>`).join('')}</div></div>
       </div>`));
+    // 4. Key insights across every app
+    if (window.INSIGHTS) {
+      const items = window.INSIGHTS.overview(D, X, opts.prev).slice(0, 6);
+      pages.push(insightsPage(M, X, L, { run, right: date, title: 'Key insights', sub: 'Across every calling app · what to do next', foot }, items, window.INSIGHTS.ovActions(D, X), 'ov-ins', { labels: 12 }));
+    }
     return pages.join('');
   };
 })();

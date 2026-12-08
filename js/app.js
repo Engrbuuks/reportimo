@@ -192,13 +192,20 @@
     const gd = $('generated').value ? new Date($('generated').value + 'T12:00:00') : new Date();
     const style = $('style').value, dash = style !== 'classic';
     const day = workingDay($('start').value, M.callDate);
-    const o = { day: day.n, generated: gd };
+    const series = seriesFor(P.id, M.callDate);
+    const o = { day: day.n, generated: gd, prev: prevDay(series, M.callDate) };
     let out = (dash ? buildDashReports : buildReports)(M, o);
+    /* Key insights page (js/insights.js): in the client report for Classic and
+       Dashboard (the magazine style has its own), and in every internal audit. */
+    if (window.INSIGHTS) {
+      if (style !== 'hl') out = { ...out, avoc: out.avoc + INSIGHTS.page(M, o, style, 'v') };
+      out = { ...out, audit: out.audit + INSIGHTS.page(M, o, dash ? 'dash' : 'classic', 'a') };
+    }
     /* Highlights style: the client report in the magazine look; the audit and
        sentiment report keep the dashboard layout on the same portrait page. */
     if (style === 'hl') out = { ...out, avoc: buildHighlightReports(M, o).avoc };
     /* Progress since Day 1, once two or more days are saved. */
-    const trend = TREND.page(seriesFor(P.id, M.callDate), M, { ...o, prefix: 'v' }, style);
+    const trend = TREND.page(series, M, { ...o, prefix: 'v' }, style);
     if (trend) out = { ...out, avoc: out.avoc + trend };
     const sent = buildSentimentReport(M, { ...o, style: dash ? 'dash' : 'classic', register: $('register').checked });
     return { M, out, sent, day, dash };
@@ -313,6 +320,11 @@
   }
   /* The saved days for one candidate (or 'imo' for every app added together),
      up to and including the day being reported. */
+  /* The saved day just before this one, for "since yesterday" findings. */
+  function prevDay(series, date) {
+    const t = ymd(date), before = series.filter(s => s.date < t);
+    return before.length ? before[before.length - 1] : null;
+  }
   function seriesFor(id, upTo) {
     const start = $('start').value, last = upTo ? ymd(upTo) : '9999';
     const list = Object.keys(history.days).sort().filter(d => d <= last).map(d => {
@@ -389,8 +401,9 @@
     const D = overviewData(); if (!D || !D.M.dials) return null;
     const gd = $('generated').value ? new Date($('generated').value + 'T12:00:00') : new Date();
     const day = workingDay($('start').value, D.M.callDate);
-    const o = { day: day.n, generated: gd };
-    const html = buildImoOverview(D, o) + TREND.page(seriesFor('imo', D.M.callDate), D.M, { ...o, prefix: 'ov' }, 'hl');
+    const series = seriesFor('imo', D.M.callDate);
+    const o = { day: day.n, generated: gd, prev: prevDay(series, D.M.callDate) };
+    const html = buildImoOverview(D, o) + TREND.page(series, D.M, { ...o, prefix: 'ov' }, 'hl');
     return { html, D, day };
   }
   function renderOverview() {

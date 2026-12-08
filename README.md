@@ -106,6 +106,34 @@ A day's figures are replaced if you upload that day's files again, app by app, s
 
 History lives in the browser where the reports were built. If several people build reports, share the history file, or have one person build them.
 
+## Infographics and key insights
+
+Every client report and the Imo overview now carry two extra pages in the
+Highlights (magazine) style:
+
+- **The day in pictures**: the call funnel (dials, reached, took a side,
+  supportive), gauges for reach and support among decided voters, twenty
+  figures showing how every 20 conversations ended ("12 in 20 back…"),
+  calls by hour with the share that reached someone (best hour marked), and
+  why calls reached no one. The overview adds every candidate ranked by
+  support, with the President marked and the local candidates' average.
+- **Key insights**: a "Where to focus" chart placing each LGA (or each ward,
+  for a one-LGA constituency) by support and by voters still open, sorted
+  into Push to win, Battleground, Stronghold and Hard ground; up to six
+  written findings; and four next steps.
+
+Findings are worked out from the day's calls: change since the day before
+(once history is saved), persuadable voters and where they are, the gap
+between LGAs, where opposition gathers, the best hour to call, why calls
+failed, volunteers, LGAs not yet called, top requests and grievances, and
+on the overview the leading candidate, the President against the local
+ticket, and call-list quality by app. Places with too few conversations
+are left out. Every finding and next step can be edited before printing.
+
+The Classic and Dashboard styles get one "Key insights and next steps" page
+in the client report, and every internal audit ends with it. The code is in
+`js/insights.js`.
+
 ## The LGA map
 
 The client report's **Where support is strongest** page shows the candidate's LGAs on a map of Imo, each shaded by its support rate, with neighbouring LGAs shown faintly. In the Classic and Dashboard styles it replaces the ward bubble chart, which stays in the internal audit. The Imo overview shows all 27 LGAs. Boundaries come from geoBoundaries (www.geoboundaries.org), Nigeria ADM2, CC BY 4.0, simplified in `js/imo_map.js`.
@@ -153,6 +181,7 @@ js/profiles.js     the 8 apps, the 12 candidates, LGA colours
 js/answers.js      reads shared calls for each candidate
 js/pages_hl.js     Highlights style pages and the Imo overview
 js/pages_trend.js  Progress since Day 1 pages and the saved daily totals
+js/insights.js    Written findings, next steps and the infographics (funnel, twenty figures, gauges, hours, focus chart)
 js/map.js          LGA map; js/imo_map.js holds the Imo LGA outlines
 css/hl.css         Highlights style design
 js/app.js          file loading, settings, PDF and CSV downloads
