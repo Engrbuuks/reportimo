@@ -50,6 +50,14 @@ window.IMO_LGA = {
    In `candidates`, lgas: 'all' means every LGA the app calls. The candidate
    listed first on an app is asked about first. */
 window.IMO_APPS = [
+  /* Governor Hope Uzodinma, APC Senate candidate for Imo West (Orlu zone).
+     He is also counted on every other app wherever the feedback names him
+     (see MENTION_ANYWHERE below and js/answers.js). */
+  {
+    id: 'hope', label: 'Gov. Hope Uzodinma (Imo West)', match: ['hope', 'uzodinma', 'uzodimma', 'governor', 'imo west', 'orlu zone'],
+    lgas: ['Ideato North', 'Ideato South', 'Oguta', 'Ohaji/Egbema', 'Oru West', 'Oru East', 'Orsu', 'Orlu', 'Isu', 'Njaba', 'Nkwerre', 'Nwangele'],
+    candidates: [{ id: 'hope', lgas: 'all' }]
+  },
   {
     id: 'mbata', label: 'Prince Alex Mbata (Imo East)', match: ['mbata', 'pam', 'imo east', 'owerri zone'],
     lgas: ['Aboh Mbaise', 'Ngor Okpala', 'Ikeduru', 'Mbaitoli', 'Owerri Municipal', 'Owerri North', 'Owerri West', 'Ahiazu Mbaise', 'Ezinihitte Mbaise'],
@@ -91,6 +99,8 @@ window.IMO_COVER = { photo: 'assets/common/governor.jpg', caption: 'Sen. Hope Uz
 /* President Bola Ahmed Tinubu is asked about on every app, after the local
    candidates, so he is added last to each app's list. */
 window.IMO_APPS.forEach(a => a.candidates.push({ id: 'tinubu', lgas: 'all' }));
+/* Candidates counted on any app, in any LGA, whenever the feedback names them. */
+window.MENTION_ANYWHERE = ['hope'];
 
 (function () {
   const THEMES = {
@@ -102,6 +112,7 @@ window.IMO_APPS.forEach(a => a.candidates.push({ id: 'tinubu', lgas: 'all' }));
     anyama: { headerFrom: '#5A3318', headerMid: '#8E5428', headerTo: '#C98345', brand: '#B06A32', brandStrong: '#6B3E1E', brandSoft: '#FBF0E5', rule: '#DCA06A', badge: '#B5652C', highlight: '#FFD6A8', volunteer: '#6B3E1E' },
     dibiagwu: { headerFrom: '#141414', headerMid: '#3A1E10', headerTo: '#D9500A', brand: '#E2560C', brandStrong: '#1E1E1E', brandSoft: '#FDEDE3', rule: '#F05A0A', badge: '#F05A0A', highlight: '#FFB27A', volunteer: '#1E1E1E' },
     nwachukwu: { headerFrom: '#1F2236', headerMid: '#2E3250', headerTo: '#14A06F', brand: '#12936A', brandStrong: '#23263C', brandSoft: '#E3F5EE', rule: '#14A06F', badge: '#23263C', highlight: '#F2B58F', volunteer: '#23263C' },
+    hope: { headerFrom: '#062A1C', headerMid: '#0B4A31', headerTo: '#127A4F', brand: '#0E7048', brandStrong: '#062A1C', brandSoft: '#E3F3EB', rule: '#D4A62A', badge: '#C8102E', highlight: '#F5CF5B', volunteer: '#C8102E' },
     maduba: { headerFrom: '#0B3D2E', headerMid: '#11593F', headerTo: '#1E7A52', brand: '#187049', brandStrong: '#0B3D2E', brandSoft: '#E5F3EC', rule: '#E2A93B', badge: '#0B3D2E', highlight: '#9EE0B8', volunteer: '#E2A93B' }
   };
   const APC = 'assets/common/apc.png', BRAVO = 'assets/common/bravo.png';
@@ -114,6 +125,8 @@ window.IMO_APPS.forEach(a => a.candidates.push({ id: 'tinubu', lgas: 'all' }));
      candidate in the feedback (surname, first names, nicknames). Role words
      such as "senator" and "rep" are added automatically on shared apps. */
   const C = [
+    { id: 'hope', role: 'senate', candidateTitle: 'Governor', candidateName: 'Hope Uzodinma', shortName: 'Gov. Uzodinma', constituency: 'Imo West (Orlu Zone) Senatorial District', theme: 'hope',
+      aliases: ['uzodinma', 'uzodimma', 'uzodima', 'hope uzodinma', 'hope uzodimma', 'goodhope', 'gov hope', 'governor hope', 'governor', 'gov', 'his excellency', 'excellency', 'hope'] },
     { id: 'mbata', role: 'senate', candidateTitle: 'Senatorial Candidate', candidateName: 'Prince Alex Mbata', shortName: 'Prince Mbata', constituency: 'Imo East (Owerri Zone) Senatorial District', theme: 'mbata', aliases: ['mbata', 'pam', 'alex mbata', 'prince alex'] },
     { id: 'amadi', role: 'rep', candidateTitle: 'Honorable', candidateName: 'Akarachi Amadi', shortName: 'Hon. Amadi', constituency: 'Ikeduru / Mbaitoli Federal Constituency', theme: 'mbata', aliases: ['amadi', 'akarachi'] },
     { id: 'okere', role: 'rep', candidateTitle: 'Honorable', candidateName: 'Tochukwu Chinedu Okere', shortName: 'Hon. Okere', constituency: 'Owerri Municipal / Owerri North / Owerri West Federal Constituency', theme: 'mbata', aliases: ['okere', 'tochukwu okere', 'chinedu okere'] },

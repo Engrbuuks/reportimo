@@ -214,11 +214,12 @@
   const HOW = {
     name: 'by name or role', both: '"both" or "all of them"', order: 'in the order asked ("Yes, No")', all: 'one note for every candidate on the call (it names no candidate)',
     only: '"only" the other candidate (counted as Undecided)', outcome: 'no feedback, or no answer in the note: every candidate on the call shares the call outcome', call: 'call did not reach a voter, or call handling only',
-    missing: 'not recorded for this candidate (counted as Follow up)', single: 'asked about this candidate only'
+    missing: 'not recorded for this candidate (counted as Follow up)', single: 'asked about this candidate only',
+    mention: 'named in the feedback on another app (counted with the answer given for him)'
   };
   function readSummary(P) {
     const c = state.split.byCandidate[P.id];
-    const order0 = ['name', 'both', 'order', 'all', 'only', 'outcome', 'missing', 'call', 'single'];
+    const order0 = ['name', 'both', 'order', 'all', 'only', 'outcome', 'missing', 'call', 'single', 'mention'];
     if (P.appId === 'all') {
       const n = Object.keys(state.files).length;
       return `<b>${c.rows.length.toLocaleString()}</b> calls from ${n} app${n === 1 ? '' : 's'}. The President is asked last on every call. How each answer was read:<br>` +
@@ -226,12 +227,17 @@
     }
     const app = IMO_APPS.find(a => a.id === P.appId);
     if (!c.apps.length) return `<b>No file yet</b> for the ${esc(app.label)} app.`;
+    if (c.how.mention) {
+      const own = c.rows.length - c.how.mention, others = c.apps.filter(id => id !== P.appId).length;
+      return `<b>${c.rows.length.toLocaleString()}</b> calls: <b>${own.toLocaleString()}</b> from the ${esc(app.label)} app${c.apps.includes(P.appId) ? '' : ' (no file yet)'}, and <b>${c.how.mention.toLocaleString()}</b> where the feedback named him on ${others} other app${others === 1 ? '' : 's'}. How each answer was read:<br>` +
+        order0.filter(k => c.how[k]).map(k => `<b>${c.how[k].toLocaleString()}</b> ${HOW[k]}`).join('<br>');
+    }
     if (c.apps.length > 1) return `<b>${c.rows.length.toLocaleString()}</b> calls from ${c.apps.map(id => esc(IMO_APPS.find(a => a.id === id).label.replace(/ \(merged.*\)/, ' (own app)'))).join(' and ')}. How each answer was read:<br>` +
       order0.filter(k => c.how[k]).map(k => `<b>${c.how[k].toLocaleString()}</b> ${HOW[k]}`).join('<br>');
     const shared = Object.keys(c.how).some(k => k !== 'single');
     const total = c.rows.length;
     if (!shared) return `<b>${total.toLocaleString()}</b> calls from the ${esc(app.label)} app${app.candidates.length > 1 ? ', all in LGAs where only this candidate is asked about' : ''}.`;
-    const order = ['name', 'both', 'order', 'all', 'only', 'outcome', 'missing', 'call', 'single'];
+    const order = ['name', 'both', 'order', 'all', 'only', 'outcome', 'missing', 'call', 'single', 'mention'];
     return `<b>${total.toLocaleString()}</b> calls from the ${esc(app.label)} app. How each answer was read:<br>` +
       order.filter(k => c.how[k]).map(k => `<b>${c.how[k].toLocaleString()}</b> ${HOW[k]}`).join('<br>');
   }
@@ -248,7 +254,7 @@
     catch (e) { alert('This browser has no room left to keep the photo. Remove a photo you no longer need, or use smaller photos.'); return false; }
   }
   function applyPhotos() {
-    PROFILES.forEach(p => { const x = photos[p.id], d = PHOTO_DEFAULTS[p.id]; p.candidateFace = x ? x.face : d.face; p.candidateImage = x ? x.portrait : d.portrait; });
+    PROFILES.forEach(p => { const x = photos[p.id] || (p.id === 'hope' && photos.governor), d = PHOTO_DEFAULTS[p.id]; p.candidateFace = x ? x.face : d.face; p.candidateImage = x ? x.portrait : d.portrait; });
     IMO_COVER.photo = photos.governor ? photos.governor.portrait : PHOTO_DEFAULTS.governor.portrait;
   }
   /* Square face (head at the top of tall photos) and a 4:5 portrait. */
@@ -632,6 +638,8 @@
         row[`${p.shortName}: read from`] = !x ? '' : HOW[x.how] || x.how;
         row[`${p.shortName}: counted as`] = !x ? '' : x.status || '';
       });
+      /* Candidates not asked on this app whom the feedback named (the Governor). */
+      row['Also named in feedback'] = (e.named || []).map(n => `${byId[n.id].shortName}: ${word[n.verdict] || n.verdict}`).join('; ');
       return row;
     }));
     const d = state.M && state.M.callDate ? datePart(state.M.callDate) : datePart(new Date());

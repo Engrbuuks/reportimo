@@ -1,7 +1,7 @@
 Contact,Phone,Location,Ward,PU,Group,Agent,Agent Email,Status,Feedback,Duration,Date
 Ikenna Obi,07063325251,IDEATO NORTH,WARD 07,TOWN HALL WARD 07 I | 16-09-07-017,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,FOLLOW-UP,"hung up, Tinubu yes",00:01:58,07-Dec-2026 11:03 AM
-Amaka Iwu,09067448305,IDEATO NORTH,WARD 06,TOWN HALL WARD 06 I | 16-03-07-001,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,NEGATIVE,"not interested, Tinubu yes",00:03:52,07-Dec-2026 11:37 AM
-Ogechi Duru,08133282806,IDEATO NORTH,WARD 06,TOWN HALL WARD 06 I | 16-21-09-004,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,FOLLOW-UP,"hung up, Tinubu yes",00:01:19,07-Dec-2026 02:15 PM
+Amaka Iwu,09067448305,IDEATO NORTH,WARD 06,TOWN HALL WARD 06 I | 16-03-07-001,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,NEGATIVE,"not interested, Tinubu yes, gov 100%",00:03:52,07-Dec-2026 11:37 AM
+Ogechi Duru,08133282806,IDEATO NORTH,WARD 06,TOWN HALL WARD 06 I | 16-21-09-004,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,FOLLOW-UP,"hung up, Tinubu yes, Uzodinma 100%",00:01:19,07-Dec-2026 02:15 PM
 Emeka Duru,09066323771,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-17-11-010,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,POSITIVE,"yes, they are with him",00:02:06,07-Dec-2026 04:20 PM
 Ogechi Okoro,08033433261,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-20-01-016,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,VOLUNTEER,"will vote, Tinubu yes",00:03:37,07-Dec-2026 01:53 PM
 Emeka Eze,07063670735,IDEATO NORTH,WARD 11,TOWN HALL WARD 11 I | 16-11-05-015,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,UNANSWERED,,00:00:00,07-Dec-2026 11:56 AM
@@ -14,8 +14,8 @@ Ada Duru,09035315802,IDEATO NORTH,WARD 12,TOWN HALL WARD 12 I | 16-13-03-007,I. 
 Tobenna Eze,09034287809,IDEATO SOUTH,WARD 01,TOWN HALL WARD 01 I | 16-18-06-001,I. Uzor,Uche Uzor,uche.uzor@bravo.ng,NEGATIVE,"not interested, Tinubu yes",00:00:37,07-Dec-2026 10:00 AM
 Ikenna Opara,08133679714,IDEATO SOUTH,WARD 02,TOWN HALL WARD 02 I | 16-02-03-015,I. Eze,Kelechi Eze,kelechi.eze@bravo.ng,FOLLOW-UP,network is bad,00:01:21,07-Dec-2026 03:19 PM
 Chinyere Nwosu,09062396050,IDEATO SOUTH,WARD 04,TOWN HALL WARD 04 I | 16-18-06-016,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 10:27 AM
-Uche Obi,07033193552,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-07-04-007,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,NEGATIVE,"not interested, Tinubu yes",00:00:28,07-Dec-2026 12:51 PM
-Ngozi Nwosu,08139272860,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-11-10-012,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,POSITIVE,"says he has done well, will vote, Tinubu no",00:01:31,07-Dec-2026 11:36 AM
+Uche Obi,07033193552,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-07-04-007,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,NEGATIVE,"not interested, Tinubu yes, his excellency 100%",00:00:28,07-Dec-2026 12:51 PM
+Ngozi Nwosu,08139272860,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-11-10-012,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,POSITIVE,"says he has done well, will vote, Tinubu no, Hope undecided",00:01:31,07-Dec-2026 11:36 AM
 Obinna Iwu,08135442315,IDEATO SOUTH,WARD 11,TOWN HALL WARD 11 I | 16-17-03-004,I. Uzor,Uche Uzor,uche.uzor@bravo.ng,UNANSWERED,,00:00:00,07-Dec-2026 11:27 AM
 Chinyere Iwu,08069990286,IDEATO NORTH,WARD 07,TOWN HALL WARD 07 I | 16-22-11-007,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 03:53 PM
 Emeka Duru,09067095810,IDEATO SOUTH,WARD 06,TOWN HALL WARD 06 I | 16-04-02-009,I. Opara,Ifeanyi Opara,ifeanyi.opara@bravo.ng,VOLUNTEER,"she supports her because of the empowerment, Tinubu yes",00:01:26,07-Dec-2026 02:16 PM
@@ -31,13 +31,13 @@ Ada Duru,07066412024,IDEATO SOUTH,WARD 03,TOWN HALL WARD 03 I | 16-22-04-014,I. 
 Amaka Duru,07038465885,IDEATO NORTH,WARD 12,TOWN HALL WARD 12 I | 16-01-07-014,I. Nwachukwu,Ifeanyi Nwachukwu,ifeanyi.nwachukwu@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 12 and yes for the president",00:01:07,07-Dec-2026 12:59 PM
 Obinna Okeke,07064162363,IDEATO SOUTH,WARD 06,TOWN HALL WARD 06 I | 16-10-03-004,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,FOLLOW-UP,"busy, call later",00:01:26,07-Dec-2026 02:32 PM
 Nkechi Onyeka,09065593412,IDEATO NORTH,WARD 01,TOWN HALL WARD 01 I | 16-16-12-018,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,FOLLOW-UP,"depends on what he does for Ward 01, Tinubu yes",00:01:10,07-Dec-2026 08:28 AM
-Chioma Okeke,08137677902,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-06-07-009,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 09, Tinubu yes",00:02:52,07-Dec-2026 01:03 PM
+Chioma Okeke,08137677902,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-06-07-009,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 09, Tinubu yes, Hope 100%",00:02:52,07-Dec-2026 01:03 PM
 Ifeanyi Nwosu,07031562561,IDEATO NORTH,WARD 06,TOWN HALL WARD 06 I | 16-16-09-017,I. Uzor,Uche Uzor,uche.uzor@bravo.ng,CALL REJECTED,,00:00:00,07-Dec-2026 10:55 AM
 Ngozi Anyanwu,08033436532,IDEATO SOUTH,WARD 03,TOWN HALL WARD 03 I | 16-25-05-004,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,INAPPLICABLE,wrong number,00:02:44,07-Dec-2026 02:24 PM
 Chidi Eze,08166647047,IDEATO NORTH,WARD 11,TOWN HALL WARD 11 I | 16-08-09-008,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,NOT CONNECTED,,00:00:00,07-Dec-2026 02:09 PM
 Obinna Opara,08066306945,IDEATO NORTH,WARD 07,TOWN HALL WARD 07 I | 16-23-10-003,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,POSITIVE,"says he has done well, will vote, Tinubu no",00:00:33,07-Dec-2026 01:30 PM
 Tobenna Opara,07039729129,IDEATO SOUTH,WARD 07,TOWN HALL WARD 07 I | 16-03-01-006,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,NOT CONNECTED,,00:00:00,07-Dec-2026 11:34 AM
-Chioma Ibe,08065509105,IDEATO NORTH,WARD 01,TOWN HALL WARD 01 I | 16-05-01-015,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,FOLLOW-UP,"depends on what he does for Ward 01, Tinubu no",00:02:58,07-Dec-2026 09:06 AM
+Chioma Ibe,08065509105,IDEATO NORTH,WARD 01,TOWN HALL WARD 01 I | 16-05-01-015,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,FOLLOW-UP,"depends on what he does for Ward 01, Tinubu no, Gov Hope will not vote",00:02:58,07-Dec-2026 09:06 AM
 Ikenna Eze,08069627735,IDEATO SOUTH,WARD 05,TOWN HALL WARD 05 I | 16-27-01-016,I. Iwu,Ogechi Iwu,ogechi.iwu@bravo.ng,FOLLOW-UP,"depends on what he does for Ward 05, Tinubu no",00:02:52,07-Dec-2026 01:00 PM
 Uche Iwu,09066713372,IDEATO NORTH,WARD 01,TOWN HALL WARD 01 I | 16-13-09-005,I. Onyeka,Nkechi Onyeka,nkechi.onyeka@bravo.ng,POSITIVE,"will vote, Tinubu no",00:02:04,07-Dec-2026 10:50 AM
 Ikenna Okoro,07068212327,IDEATO NORTH,WARD 12,TOWN HALL WARD 12 I | 16-12-03-018,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,NOT CONNECTED,,00:00:00,07-Dec-2026 02:05 PM
@@ -57,7 +57,7 @@ Amaka Uzor,08063079106,IDEATO SOUTH,WARD 07,TOWN HALL WARD 07 I | 16-19-06-019,I
 Emeka Okafor,08136528279,IDEATO NORTH,WARD 12,TOWN HALL WARD 12 I | 16-22-12-006,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,NOT CONNECTED,,00:00:00,07-Dec-2026 12:34 PM
 Chioma Onyeka,07061286332,IDEATO NORTH,WARD 08,TOWN HALL WARD 08 I | 16-21-07-010,I. Opara,Ifeanyi Opara,ifeanyi.opara@bravo.ng,CALL REJECTED,,00:00:00,07-Dec-2026 03:28 PM
 Kelechi Anyanwu,09031121532,IDEATO SOUTH,WARD 04,TOWN HALL WARD 04 I | 16-20-03-017,I. Opara,Ifeanyi Opara,ifeanyi.opara@bravo.ng,UNANSWERED,,00:00:00,07-Dec-2026 03:51 PM
-Emeka Iwu,08139880613,IDEATO NORTH,WARD 01,TOWN HALL WARD 01 I | 16-10-03-005,I. Iwu,Kelechi Iwu,kelechi.iwu@bravo.ng,POSITIVE,"will vote and mobilise his family, Tinubu yes",00:00:57,07-Dec-2026 01:20 PM
+Emeka Iwu,08139880613,IDEATO NORTH,WARD 01,TOWN HALL WARD 01 I | 16-10-03-005,I. Iwu,Kelechi Iwu,kelechi.iwu@bravo.ng,POSITIVE,"will vote and mobilise his family, Tinubu yes, Hope will not vote",00:00:57,07-Dec-2026 01:20 PM
 Uche Okoro,09039290261,IDEATO SOUTH,WARD 07,TOWN HALL WARD 07 I | 16-01-07-009,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,FOLLOW-UP,not sure yet,00:03:15,07-Dec-2026 11:31 AM
 Ikenna Nwosu,07064121055,IDEATO SOUTH,WARD 06,TOWN HALL WARD 06 I | 16-05-05-005,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,CALL REJECTED,,00:00:00,07-Dec-2026 12:34 PM
 Ogechi Onyeka,09032731856,IDEATO SOUTH,WARD 10,TOWN HALL WARD 10 I | 16-06-03-009,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 10, Tinubu no",00:03:13,07-Dec-2026 02:57 PM
@@ -77,7 +77,7 @@ Emeka Okoro,08133043255,IDEATO SOUTH,WARD 10,TOWN HALL WARD 10 I | 16-19-05-004,
 Chinyere Okoro,08031555507,IDEATO NORTH,WARD 04,TOWN HALL WARD 04 I | 16-21-02-003,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,POSITIVE,"will vote and mobilise his family, Tinubu yes",00:03:49,07-Dec-2026 03:06 PM
 Chidi Eze,07069422751,IDEATO SOUTH,WARD 12,TOWN HALL WARD 12 I | 16-06-01-001,I. Opara,Ifeanyi Opara,ifeanyi.opara@bravo.ng,CALL REJECTED,,00:00:00,07-Dec-2026 12:24 PM
 Chioma Anyanwu,08134086309,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-09-01-010,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,POSITIVE,"will vote, Tinubu yes",00:01:30,07-Dec-2026 11:10 AM
-Ikenna Okoro,09034756999,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-01-07-015,I. Eze,Kelechi Eze,kelechi.eze@bravo.ng,FOLLOW-UP,call back,00:02:08,07-Dec-2026 01:41 PM
+Ikenna Okoro,09034756999,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-01-07-015,I. Eze,Kelechi Eze,kelechi.eze@bravo.ng,FOLLOW-UP,"call back, his excellency 100%",00:02:08,07-Dec-2026 01:41 PM
 Ogechi Okoro,08038933461,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-21-06-011,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,NEGATIVE,"against him, Tinubu yes",00:03:30,07-Dec-2026 09:21 AM
 Chinyere Duru,08162416686,IDEATO NORTH,WARD 11,TOWN HALL WARD 11 I | 16-06-06-010,I. Eze,Kelechi Eze,kelechi.eze@bravo.ng,NEGATIVE,"says nothing has been done in Ward 11, Tinubu yes",00:03:29,07-Dec-2026 10:41 AM
 Ifeanyi Okoro,08164913430,IDEATO SOUTH,WARD 11,TOWN HALL WARD 11 I | 16-02-10-015,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,POSITIVE,will vote and mobilise his family,00:03:52,07-Dec-2026 04:05 PM
@@ -92,23 +92,23 @@ Obinna Uzor,09061454446,IDEATO SOUTH,WARD 08,TOWN HALL WARD 08 I | 16-02-03-005,
 Ikenna Ibe,08139175920,IDEATO SOUTH,WARD 07,TOWN HALL WARD 07 I | 16-13-02-004,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 12:58 PM
 Chinyere Ibe,08039577597,IDEATO SOUTH,WARD 01,TOWN HALL WARD 01 I | 16-11-03-019,I. Uzor,Uche Uzor,uche.uzor@bravo.ng,FOLLOW-UP,network is bad,00:03:20,07-Dec-2026 03:41 PM
 Ifeanyi Uzor,08033703401,IDEATO NORTH,WARD 04,TOWN HALL WARD 04 I | 16-02-03-009,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,INAPPLICABLE,wrong number,00:02:30,07-Dec-2026 04:48 PM
-Kelechi Opara,07033331739,IDEATO SOUTH,WARD 09,TOWN HALL WARD 09 I | 16-05-10-007,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,FOLLOW-UP,"hung up, Tinubu yes",00:00:34,07-Dec-2026 04:26 PM
+Kelechi Opara,07033331739,IDEATO SOUTH,WARD 09,TOWN HALL WARD 09 I | 16-05-10-007,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,FOLLOW-UP,"hung up, Tinubu yes, governor yes",00:00:34,07-Dec-2026 04:26 PM
 Tobenna Obi,08037353059,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-08-03-012,I. Opara,Ifeanyi Opara,ifeanyi.opara@bravo.ng,POSITIVE,"she supports her because of the empowerment, president not sure",00:02:26,07-Dec-2026 03:30 PM
 Ikenna Okoro,07066615121,IDEATO NORTH,WARD 01,TOWN HALL WARD 01 I | 16-11-04-002,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 02:01 PM
 Ogechi Iwu,09066210750,IDEATO SOUTH,WARD 05,TOWN HALL WARD 05 I | 16-08-08-018,I. Opara,Ifeanyi Opara,ifeanyi.opara@bravo.ng,FOLLOW-UP,"not sure yet, president not sure",00:00:50,07-Dec-2026 04:41 PM
 Ada Eze,08061861556,IDEATO NORTH,WARD 08,TOWN HALL WARD 08 I | 16-06-03-015,I. Eze,Kelechi Eze,kelechi.eze@bravo.ng,NOT CONNECTED,,00:00:00,07-Dec-2026 04:03 PM
 Obinna Obi,08167906000,IDEATO SOUTH,WARD 02,TOWN HALL WARD 02 I | 16-09-05-006,I. Iwu,Ogechi Iwu,ogechi.iwu@bravo.ng,FOLLOW-UP,"depends on what he does for Ward 02, Tinubu yes",00:01:03,07-Dec-2026 02:42 PM
-Uche Uzor,08135310342,IDEATO NORTH,WARD 05,TOWN HALL WARD 05 I | 16-21-01-005,I. Nwachukwu,Ifeanyi Nwachukwu,ifeanyi.nwachukwu@bravo.ng,VOLUNTEER,"says he has done well, will vote, president not sure",00:03:28,07-Dec-2026 01:03 PM
+Uche Uzor,08135310342,IDEATO NORTH,WARD 05,TOWN HALL WARD 05 I | 16-21-01-005,I. Nwachukwu,Ifeanyi Nwachukwu,ifeanyi.nwachukwu@bravo.ng,VOLUNTEER,"says he has done well, will vote, president not sure, Hope 100%",00:03:28,07-Dec-2026 01:03 PM
 Ogechi Opara,08033179212,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-11-02-003,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,FOLLOW-UP,"busy, call later",00:00:41,07-Dec-2026 11:57 AM
 Amaka Ibe,08031042806,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-16-09-012,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,CALL REJECTED,,00:00:00,07-Dec-2026 09:42 AM
 Uche Nwosu,09067772170,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-24-04-004,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 12:00 PM
 Chinyere Duru,08164536699,IDEATO NORTH,WARD 04,TOWN HALL WARD 04 I | 16-12-03-010,I. Uzor,Uche Uzor,uche.uzor@bravo.ng,POSITIVE,"she supports her because of the empowerment, Tinubu yes",00:01:08,07-Dec-2026 12:03 PM
 Chioma Nwachukwu,07036608275,IDEATO NORTH,WARD 12,TOWN HALL WARD 12 I | 16-13-04-018,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,CALL REJECTED,,00:00:00,07-Dec-2026 03:52 PM
-Obinna Obi,08136762840,IDEATO SOUTH,WARD 09,TOWN HALL WARD 09 I | 16-18-01-003,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,NEGATIVE,"says nothing has been done in Ward 09, Tinubu yes",00:03:40,07-Dec-2026 01:04 PM
+Obinna Obi,08136762840,IDEATO SOUTH,WARD 09,TOWN HALL WARD 09 I | 16-18-01-003,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,NEGATIVE,"says nothing has been done in Ward 09, Tinubu yes, governor 100%",00:03:40,07-Dec-2026 01:04 PM
 Nkechi Okeke,08039681442,IDEATO SOUTH,WARD 02,TOWN HALL WARD 02 I | 16-19-06-016,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,CALL REJECTED,,00:00:00,07-Dec-2026 12:20 PM
 Chidi Okoro,08065413311,IDEATO NORTH,WARD 01,TOWN HALL WARD 01 I | 16-24-11-002,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,NEGATIVE,"against him, Tinubu yes",00:03:35,07-Dec-2026 12:33 PM
 Ebere Anyanwu,08139340592,IDEATO NORTH,WARD 02,TOWN HALL WARD 02 I | 16-26-02-015,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,POSITIVE,"will vote, Tinubu yes",00:03:59,07-Dec-2026 09:35 AM
-Ebere Opara,09034341730,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-17-08-012,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,POSITIVE,"yes, they are with him, president not sure",00:01:43,07-Dec-2026 09:21 AM
+Ebere Opara,09034341730,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-17-08-012,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,POSITIVE,"yes, they are with him, president not sure, Gov Hope no",00:01:43,07-Dec-2026 09:21 AM
 Emeka Obi,07033457350,IDEATO NORTH,WARD 02,TOWN HALL WARD 02 I | 16-17-10-007,I. Eze,Kelechi Eze,kelechi.eze@bravo.ng,NOT CONNECTED,,00:00:00,07-Dec-2026 08:48 AM
 Ogechi Ibe,08163859376,IDEATO SOUTH,WARD 02,TOWN HALL WARD 02 I | 16-26-08-012,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,NEGATIVE,"against him, Tinubu yes",00:02:39,07-Dec-2026 08:32 AM
 Chioma Eze,08035398970,IDEATO NORTH,WARD 07,TOWN HALL WARD 07 I | 16-04-11-005,I. Iwu,Ogechi Iwu,ogechi.iwu@bravo.ng,NOT CONNECTED,,00:00:00,07-Dec-2026 12:11 PM
@@ -117,7 +117,7 @@ Ada Obi,08038328329,IDEATO SOUTH,WARD 04,TOWN HALL WARD 04 I | 16-06-06-013,I. U
 Ngozi Iwu,07035346451,IDEATO SOUTH,WARD 08,TOWN HALL WARD 08 I | 16-27-04-012,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,INAPPLICABLE,wrong number,00:03:34,07-Dec-2026 04:08 PM
 Obinna Okeke,07039831246,IDEATO SOUTH,WARD 09,TOWN HALL WARD 09 I | 16-15-08-010,I. Eze,Kelechi Eze,kelechi.eze@bravo.ng,VOLUNTEER,"says he has done well, will vote and yes for the president",00:01:56,07-Dec-2026 02:36 PM
 Amaka Anyanwu,09062213038,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-19-06-004,I. Nwachukwu,Ifeanyi Nwachukwu,ifeanyi.nwachukwu@bravo.ng,FOLLOW-UP,"will think about it, Tinubu no",00:02:08,07-Dec-2026 11:43 AM
-Emeka Opara,08034496049,IDEATO SOUTH,WARD 12,TOWN HALL WARD 12 I | 16-07-08-009,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,FOLLOW-UP,will think about it,00:00:35,07-Dec-2026 04:52 PM
+Emeka Opara,08034496049,IDEATO SOUTH,WARD 12,TOWN HALL WARD 12 I | 16-07-08-009,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,FOLLOW-UP,"will think about it, gov will vote",00:00:35,07-Dec-2026 04:52 PM
 Chinyere Nwachukwu,09067118653,IDEATO SOUTH,WARD 04,TOWN HALL WARD 04 I | 16-08-09-019,I. Iwu,Kelechi Iwu,kelechi.iwu@bravo.ng,POSITIVE,"will vote and mobilise his family, president not sure",00:00:31,07-Dec-2026 10:33 AM
 Uche Duru,08168824681,IDEATO SOUTH,WARD 04,TOWN HALL WARD 04 I | 16-21-10-019,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 04:27 PM
 Uche Okeke,07036440594,IDEATO SOUTH,WARD 12,TOWN HALL WARD 12 I | 16-18-02-018,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,VOLUNTEER,"he will vote for him, asks him to fix the road at Ward 12, Tinubu no",00:02:56,07-Dec-2026 09:45 AM
@@ -132,7 +132,7 @@ Nkechi Iwu,08066659003,IDEATO NORTH,WARD 07,TOWN HALL WARD 07 I | 16-13-11-006,I
 Ebere Okafor,08135174508,IDEATO SOUTH,WARD 11,TOWN HALL WARD 11 I | 16-25-05-017,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,UNANSWERED,,00:00:00,07-Dec-2026 11:22 AM
 Chioma Eze,07069555592,IDEATO SOUTH,WARD 04,TOWN HALL WARD 04 I | 16-10-10-001,I. Uzor,Uche Uzor,uche.uzor@bravo.ng,FOLLOW-UP,"depends on what he does for Ward 04, Tinubu yes",00:01:05,07-Dec-2026 08:28 AM
 Chidi Okafor,08166191583,IDEATO SOUTH,WARD 06,TOWN HALL WARD 06 I | 16-26-07-020,I. Opara,Ifeanyi Opara,ifeanyi.opara@bravo.ng,FOLLOW-UP,network is bad,00:02:27,07-Dec-2026 04:46 PM
-Obinna Iwu,07037181757,IDEATO NORTH,WARD 11,TOWN HALL WARD 11 I | 16-07-10-011,I. Iwu,Kelechi Iwu,kelechi.iwu@bravo.ng,FOLLOW-UP,"depends on what he does for Ward 11, Tinubu yes",00:02:36,07-Dec-2026 03:55 PM
+Obinna Iwu,07037181757,IDEATO NORTH,WARD 11,TOWN HALL WARD 11 I | 16-07-10-011,I. Iwu,Kelechi Iwu,kelechi.iwu@bravo.ng,FOLLOW-UP,"depends on what he does for Ward 11, Tinubu yes, gov undecided",00:02:36,07-Dec-2026 03:55 PM
 Obinna Anyanwu,07068243585,IDEATO SOUTH,WARD 06,TOWN HALL WARD 06 I | 16-26-11-016,I. Onyeka,Nkechi Onyeka,nkechi.onyeka@bravo.ng,CALL REJECTED,,00:00:00,07-Dec-2026 10:30 AM
 Ogechi Uzor,09039927116,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-11-02-017,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 12:48 PM
 Chidi Duru,07068767941,IDEATO NORTH,WARD 02,TOWN HALL WARD 02 I | 16-15-12-001,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,POSITIVE,she supports her because of the empowerment,00:03:47,07-Dec-2026 08:50 AM
@@ -140,12 +140,12 @@ Ogechi Duru,08032686497,IDEATO NORTH,WARD 03,TOWN HALL WARD 03 I | 16-01-09-006,
 Uche Obi,08134700996,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-27-06-019,I. Nwachukwu,Ifeanyi Nwachukwu,ifeanyi.nwachukwu@bravo.ng,UNANSWERED,,00:00:00,07-Dec-2026 02:08 PM
 Ogechi Uzor,07062481367,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-23-04-017,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,UNANSWERED,,00:00:00,07-Dec-2026 09:54 AM
 Ada Okoro,09063063762,IDEATO NORTH,WARD 04,TOWN HALL WARD 04 I | 16-27-04-004,I. Iwu,Ogechi Iwu,ogechi.iwu@bravo.ng,POSITIVE,"says he has done well, will vote, Tinubu yes",00:02:24,07-Dec-2026 11:49 AM
-Ogechi Anyanwu,08031964646,IDEATO NORTH,WARD 04,TOWN HALL WARD 04 I | 16-19-11-011,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 04, Tinubu yes",00:01:06,07-Dec-2026 12:00 PM
+Ogechi Anyanwu,08031964646,IDEATO NORTH,WARD 04,TOWN HALL WARD 04 I | 16-19-11-011,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 04, Tinubu yes, Uzodinma not sure",00:01:06,07-Dec-2026 12:00 PM
 Uche Okeke,08135852664,IDEATO NORTH,WARD 03,TOWN HALL WARD 03 I | 16-01-03-002,I. Onyeka,Nkechi Onyeka,nkechi.onyeka@bravo.ng,POSITIVE,"yes, they are with him, Tinubu yes",00:02:55,07-Dec-2026 12:33 PM
 Ogechi Ibe,08162491563,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-15-12-014,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 03:31 PM
 Ifeanyi Okeke,09038908498,IDEATO SOUTH,WARD 01,TOWN HALL WARD 01 I | 16-17-11-005,I. Iwu,Kelechi Iwu,kelechi.iwu@bravo.ng,CALL REJECTED,,00:00:00,07-Dec-2026 11:18 AM
 Ikenna Okoro,09062332714,IDEATO NORTH,WARD 02,TOWN HALL WARD 02 I | 16-24-03-002,I. Iwu,Ogechi Iwu,ogechi.iwu@bravo.ng,FOLLOW-UP,call back,00:02:14,07-Dec-2026 12:59 PM
-Amaka Okeke,08165838198,IDEATO SOUTH,WARD 02,TOWN HALL WARD 02 I | 16-06-10-011,I. Iwu,Ogechi Iwu,ogechi.iwu@bravo.ng,VOLUNTEER,"says he has done well, will vote, Tinubu yes",00:03:09,07-Dec-2026 01:22 PM
+Amaka Okeke,08165838198,IDEATO SOUTH,WARD 02,TOWN HALL WARD 02 I | 16-06-10-011,I. Iwu,Ogechi Iwu,ogechi.iwu@bravo.ng,VOLUNTEER,"says he has done well, will vote, Tinubu yes, gov 100%",00:03:09,07-Dec-2026 01:22 PM
 Emeka Opara,08032856705,IDEATO SOUTH,WARD 04,TOWN HALL WARD 04 I | 16-16-07-007,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,UNANSWERED,,00:00:00,07-Dec-2026 12:29 PM
 Ebere Iwu,08038272229,IDEATO NORTH,WARD 02,TOWN HALL WARD 02 I | 16-23-05-018,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,FOLLOW-UP,"hung up, president not sure",00:00:35,07-Dec-2026 11:35 AM
 Ada Onyeka,08163979332,IDEATO SOUTH,WARD 06,TOWN HALL WARD 06 I | 16-19-04-009,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,POSITIVE,"will vote, Tinubu no",00:00:34,07-Dec-2026 01:53 PM
@@ -161,14 +161,14 @@ Chinyere Iwu,09033563787,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-02-01-020
 Obinna Duru,07068379966,IDEATO NORTH,WARD 07,TOWN HALL WARD 07 I | 16-27-07-011,I. Iwu,Ogechi Iwu,ogechi.iwu@bravo.ng,POSITIVE,"will vote, Tinubu yes",00:00:54,07-Dec-2026 02:08 PM
 Ada Nwachukwu,07035819051,IDEATO NORTH,WARD 02,TOWN HALL WARD 02 I | 16-01-05-018,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 10:40 AM
 Chidi Uzor,09034287651,IDEATO NORTH,WARD 03,TOWN HALL WARD 03 I | 16-21-10-001,I. Nwachukwu,Ifeanyi Nwachukwu,ifeanyi.nwachukwu@bravo.ng,NEGATIVE,"says nothing has been done in Ward 03, Tinubu yes",00:01:03,07-Dec-2026 12:20 PM
-Tobenna Okafor,09035724717,IDEATO NORTH,WARD 11,TOWN HALL WARD 11 I | 16-20-08-020,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 11, Tinubu no",00:00:29,07-Dec-2026 12:56 PM
+Tobenna Okafor,09035724717,IDEATO NORTH,WARD 11,TOWN HALL WARD 11 I | 16-20-08-020,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 11, Tinubu no, Uzodinma undecided",00:00:29,07-Dec-2026 12:56 PM
 Obinna Nwachukwu,08066545466,IDEATO SOUTH,WARD 10,TOWN HALL WARD 10 I | 16-26-03-018,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,CALL REJECTED,,00:00:00,07-Dec-2026 01:32 PM
 Uche Okoro,09038334750,IDEATO NORTH,WARD 01,TOWN HALL WARD 01 I | 16-24-03-015,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,UNANSWERED,,00:00:00,07-Dec-2026 09:23 AM
 Ikenna Duru,08036417320,IDEATO SOUTH,WARD 07,TOWN HALL WARD 07 I | 16-09-12-006,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,FOLLOW-UP,not sure yet,00:02:30,07-Dec-2026 11:43 AM
 Ebere Nwosu,08163263243,IDEATO NORTH,WARD 05,TOWN HALL WARD 05 I | 16-13-06-019,I. Eze,Kelechi Eze,kelechi.eze@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 03:06 PM
 Ogechi Nwosu,08133624246,IDEATO SOUTH,WARD 11,TOWN HALL WARD 11 I | 16-15-07-018,I. Uzor,Uche Uzor,uche.uzor@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 10:26 AM
 Kelechi Uzor,08031598432,IDEATO SOUTH,WARD 02,TOWN HALL WARD 02 I | 16-04-04-011,I. Nwachukwu,Ifeanyi Nwachukwu,ifeanyi.nwachukwu@bravo.ng,FOLLOW-UP,"not sure yet, Tinubu yes",00:03:09,07-Dec-2026 09:32 AM
-Obinna Iwu,07036801013,IDEATO SOUTH,WARD 06,TOWN HALL WARD 06 I | 16-27-03-010,I. Uzor,Uche Uzor,uche.uzor@bravo.ng,VOLUNTEER,"yes, they are with him, Tinubu no",00:03:23,07-Dec-2026 11:09 AM
+Obinna Iwu,07036801013,IDEATO SOUTH,WARD 06,TOWN HALL WARD 06 I | 16-27-03-010,I. Uzor,Uche Uzor,uche.uzor@bravo.ng,VOLUNTEER,"yes, they are with him, Tinubu no, Hope 100%",00:03:23,07-Dec-2026 11:09 AM
 Ngozi Onyeka,07033507065,IDEATO NORTH,WARD 01,TOWN HALL WARD 01 I | 16-06-11-010,I. Eze,Kelechi Eze,kelechi.eze@bravo.ng,UNANSWERED,,00:00:00,07-Dec-2026 10:51 AM
 Chidi Ibe,08169173716,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-19-12-011,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,VOLUNTEER,"says he has done well, will vote, Tinubu no",00:02:06,07-Dec-2026 03:21 PM
 Obinna Okoro,09034351063,IDEATO SOUTH,WARD 02,TOWN HALL WARD 02 I | 16-16-04-011,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,NOT CONNECTED,,00:00:00,07-Dec-2026 03:07 PM
@@ -188,7 +188,7 @@ Ngozi Duru,08166227934,IDEATO SOUTH,WARD 07,TOWN HALL WARD 07 I | 16-24-03-012,I
 Ebere Nwosu,08166630741,IDEATO SOUTH,WARD 11,TOWN HALL WARD 11 I | 16-04-05-014,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,FOLLOW-UP,"not sure yet, Tinubu yes",00:02:58,07-Dec-2026 08:54 AM
 Ogechi Obi,08161469224,IDEATO NORTH,WARD 01,TOWN HALL WARD 01 I | 16-03-03-009,I. Nwachukwu,Ifeanyi Nwachukwu,ifeanyi.nwachukwu@bravo.ng,NEGATIVE,not interested and yes for the president,00:03:33,07-Dec-2026 08:37 AM
 Emeka Ibe,07038786665,IDEATO NORTH,WARD 04,TOWN HALL WARD 04 I | 16-27-01-011,I. Iwu,Ogechi Iwu,ogechi.iwu@bravo.ng,POSITIVE,"she supports her because of the empowerment, Tinubu no",00:01:23,07-Dec-2026 02:25 PM
-Chidi Okoro,07038993497,IDEATO NORTH,WARD 11,TOWN HALL WARD 11 I | 16-25-05-019,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,FOLLOW-UP,depends on what he does for Ward 11 and yes for the president,00:00:51,07-Dec-2026 01:14 PM
+Chidi Okoro,07038993497,IDEATO NORTH,WARD 11,TOWN HALL WARD 11 I | 16-25-05-019,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,FOLLOW-UP,"depends on what he does for Ward 11 and yes for the president, gov no",00:00:51,07-Dec-2026 01:14 PM
 Emeka Nwosu,07067200698,IDEATO NORTH,WARD 11,TOWN HALL WARD 11 I | 16-26-12-001,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 11",00:03:11,07-Dec-2026 11:29 AM
 Chioma Nwosu,08133759635,IDEATO SOUTH,WARD 03,TOWN HALL WARD 03 I | 16-24-07-015,I. Uzor,Uche Uzor,uche.uzor@bravo.ng,NOT CONNECTED,,00:00:00,07-Dec-2026 04:39 PM
 Ifeanyi Okoro,08135567906,IDEATO SOUTH,WARD 03,TOWN HALL WARD 03 I | 16-01-07-014,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 02:57 PM
@@ -216,13 +216,13 @@ Kelechi Okafor,09069697640,IDEATO SOUTH,WARD 04,TOWN HALL WARD 04 I | 16-09-06-0
 Ikenna Anyanwu,08138871283,IDEATO NORTH,WARD 08,TOWN HALL WARD 08 I | 16-06-05-008,I. Onyeka,Nkechi Onyeka,nkechi.onyeka@bravo.ng,FOLLOW-UP,hung up,00:01:43,07-Dec-2026 10:14 AM
 Chioma Okeke,07067736719,IDEATO SOUTH,WARD 11,TOWN HALL WARD 11 I | 16-15-09-014,I. Nwachukwu,Ifeanyi Nwachukwu,ifeanyi.nwachukwu@bravo.ng,CALL REJECTED,,00:00:00,07-Dec-2026 10:04 AM
 Ogechi Anyanwu,09039562821,IDEATO NORTH,WARD 04,TOWN HALL WARD 04 I | 16-27-11-002,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 11:54 AM
-Uche Eze,08032081057,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-05-05-016,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,NEGATIVE,"not interested, Tinubu yes",00:00:55,07-Dec-2026 12:22 PM
+Uche Eze,08032081057,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-05-05-016,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,NEGATIVE,"not interested, Tinubu yes, governor 100%",00:00:55,07-Dec-2026 12:22 PM
 Chidi Uzor,08062661684,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-02-05-006,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,POSITIVE,she supports her because of the empowerment,00:03:04,07-Dec-2026 08:45 AM
 Chioma Ibe,08135197827,IDEATO SOUTH,WARD 08,TOWN HALL WARD 08 I | 16-21-03-020,I. Nwachukwu,Ifeanyi Nwachukwu,ifeanyi.nwachukwu@bravo.ng,FOLLOW-UP,network is bad,00:03:32,07-Dec-2026 10:27 AM
 Emeka Uzor,08064619883,IDEATO NORTH,WARD 04,TOWN HALL WARD 04 I | 16-12-03-003,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 04, Tinubu yes",00:01:52,07-Dec-2026 03:51 PM
 Chioma Obi,09035967525,IDEATO NORTH,WARD 05,TOWN HALL WARD 05 I | 16-09-03-011,I. Opara,Ifeanyi Opara,ifeanyi.opara@bravo.ng,FOLLOW-UP,"not sure yet, Tinubu no",00:03:25,07-Dec-2026 09:48 AM
 Chioma Okafor,09067824044,IDEATO SOUTH,WARD 08,TOWN HALL WARD 08 I | 16-10-08-004,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,NOT CONNECTED,,00:00:00,07-Dec-2026 10:28 AM
-Tobenna Iwu,08165263020,IDEATO SOUTH,WARD 01,TOWN HALL WARD 01 I | 16-18-08-014,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,POSITIVE,"she supports her because of the empowerment, president not sure",00:02:09,07-Dec-2026 01:20 PM
+Tobenna Iwu,08165263020,IDEATO SOUTH,WARD 01,TOWN HALL WARD 01 I | 16-18-08-014,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,POSITIVE,"she supports her because of the empowerment, president not sure, his excellency no",00:02:09,07-Dec-2026 01:20 PM
 Chidi Nwosu,09038813047,IDEATO NORTH,WARD 05,TOWN HALL WARD 05 I | 16-10-05-001,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 01:30 PM
 Ebere Anyanwu,08037383292,IDEATO NORTH,WARD 02,TOWN HALL WARD 02 I | 16-10-12-011,I. Iwu,Ogechi Iwu,ogechi.iwu@bravo.ng,VOLUNTEER,"will vote and mobilise his family, Tinubu yes",00:02:20,07-Dec-2026 11:14 AM
 Amaka Anyanwu,09064278654,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-21-02-008,I. Eze,Kelechi Eze,kelechi.eze@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 09, Tinubu yes",00:02:31,07-Dec-2026 03:56 PM
@@ -254,12 +254,12 @@ Ada Uzor,08068076181,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-19-11-016,I. 
 Ifeanyi Obi,08132183177,IDEATO NORTH,WARD 12,TOWN HALL WARD 12 I | 16-27-06-008,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,CALL REJECTED,,00:00:00,07-Dec-2026 01:59 PM
 Chioma Nwachukwu,07069243273,IDEATO SOUTH,WARD 10,TOWN HALL WARD 10 I | 16-05-09-020,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,POSITIVE,"says he has done well, will vote, Tinubu no",00:03:23,07-Dec-2026 08:36 AM
 Kelechi Ibe,08168526710,IDEATO NORTH,WARD 06,TOWN HALL WARD 06 I | 16-16-12-014,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,VOLUNTEER,"will vote and mobilise his family, Tinubu yes",00:03:55,07-Dec-2026 12:06 PM
-Kelechi Eze,07064266674,IDEATO NORTH,WARD 06,TOWN HALL WARD 06 I | 16-12-11-009,I. Opara,Ifeanyi Opara,ifeanyi.opara@bravo.ng,FOLLOW-UP,"not sure yet, Tinubu yes",00:03:30,07-Dec-2026 04:45 PM
+Kelechi Eze,07064266674,IDEATO NORTH,WARD 06,TOWN HALL WARD 06 I | 16-12-11-009,I. Opara,Ifeanyi Opara,ifeanyi.opara@bravo.ng,FOLLOW-UP,"not sure yet, Tinubu yes, Gov Hope will vote",00:03:30,07-Dec-2026 04:45 PM
 Tobenna Eze,08137271858,IDEATO SOUTH,WARD 11,TOWN HALL WARD 11 I | 16-02-01-007,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,VOLUNTEER,"says he has done well, will vote, Tinubu yes",00:03:15,07-Dec-2026 10:04 AM
 Obinna Anyanwu,08065724220,IDEATO NORTH,WARD 03,TOWN HALL WARD 03 I | 16-23-09-002,I. Opara,Ifeanyi Opara,ifeanyi.opara@bravo.ng,FOLLOW-UP,"depends on what he does for Ward 03, Tinubu no",00:03:07,07-Dec-2026 11:38 AM
 Obinna Nwachukwu,09035792074,IDEATO NORTH,WARD 03,TOWN HALL WARD 03 I | 16-13-06-001,I. Nwachukwu,Ifeanyi Nwachukwu,ifeanyi.nwachukwu@bravo.ng,FOLLOW-UP,not sure yet and yes for the president,00:02:30,07-Dec-2026 04:30 PM
 Chidi Duru,08136117496,IDEATO SOUTH,WARD 11,TOWN HALL WARD 11 I | 16-06-05-010,I. Nwosu,Kelechi Nwosu,kelechi.nwosu@bravo.ng,VOLUNTEER,"will vote and mobilise his family, Tinubu yes",00:03:59,07-Dec-2026 09:00 AM
-Ogechi Duru,09034237876,IDEATO SOUTH,WARD 02,TOWN HALL WARD 02 I | 16-22-12-012,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,FOLLOW-UP,"will think about it, Tinubu yes",00:00:36,07-Dec-2026 03:43 PM
+Ogechi Duru,09034237876,IDEATO SOUTH,WARD 02,TOWN HALL WARD 02 I | 16-22-12-012,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,FOLLOW-UP,"will think about it, Tinubu yes, Hope will vote",00:00:36,07-Dec-2026 03:43 PM
 Ebere Opara,07067193159,IDEATO SOUTH,WARD 04,TOWN HALL WARD 04 I | 16-11-04-019,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 04",00:01:36,07-Dec-2026 03:16 PM
 Ifeanyi Opara,07031436766,IDEATO SOUTH,WARD 06,TOWN HALL WARD 06 I | 16-23-09-012,I. Onyeka,Nkechi Onyeka,nkechi.onyeka@bravo.ng,POSITIVE,"will vote and mobilise his family, Tinubu yes",00:02:33,07-Dec-2026 09:42 AM
 Obinna Obi,09062286581,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-15-05-003,I. Okeke,Ogechi Okeke,ogechi.okeke@bravo.ng,INAPPLICABLE,wrong number,00:02:21,07-Dec-2026 01:55 PM
@@ -272,9 +272,9 @@ Chinyere Opara,08166839904,IDEATO NORTH,WARD 04,TOWN HALL WARD 04 I | 16-26-10-0
 Ngozi Obi,09036187548,IDEATO SOUTH,WARD 06,TOWN HALL WARD 06 I | 16-10-05-001,I. Eze,Kelechi Eze,kelechi.eze@bravo.ng,UNANSWERED,,00:00:00,07-Dec-2026 11:12 AM
 Tobenna Okeke,08167212081,IDEATO SOUTH,WARD 11,TOWN HALL WARD 11 I | 16-25-12-019,I. Uzor,Uche Uzor,uche.uzor@bravo.ng,POSITIVE,"yes, they are with him, Tinubu yes",00:01:23,07-Dec-2026 01:58 PM
 Ifeanyi Ibe,08161340003,IDEATO SOUTH,WARD 08,TOWN HALL WARD 08 I | 16-15-02-004,I. Iwu,Ogechi Iwu,ogechi.iwu@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 09:27 AM
-Chinyere Opara,08032207795,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-04-07-003,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,NEGATIVE,says nothing has been done in Ward 10 and yes for the president,00:03:56,07-Dec-2026 03:14 PM
-Nkechi Obi,09035711113,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-08-09-018,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,POSITIVE,"will vote, president not sure",00:03:37,07-Dec-2026 12:00 PM
-Ogechi Okeke,09035056738,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-11-01-011,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 09, president not sure",00:02:46,07-Dec-2026 08:56 AM
+Chinyere Opara,08032207795,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-04-07-003,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,NEGATIVE,"says nothing has been done in Ward 10 and yes for the president, Gov Hope will not vote",00:03:56,07-Dec-2026 03:14 PM
+Nkechi Obi,09035711113,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-08-09-018,I. Nwosu,Ngozi Nwosu,ngozi.nwosu@bravo.ng,POSITIVE,"will vote, president not sure, governor 100%",00:03:37,07-Dec-2026 12:00 PM
+Ogechi Okeke,09035056738,IDEATO NORTH,WARD 09,TOWN HALL WARD 09 I | 16-11-01-011,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,POSITIVE,"he will vote for him, asks him to fix the road at Ward 09, president not sure, Uzodinma will not vote",00:02:46,07-Dec-2026 08:56 AM
 Ifeanyi Anyanwu,09067731900,IDEATO NORTH,WARD 10,TOWN HALL WARD 10 I | 16-05-04-013,I. Onyeka,Nkechi Onyeka,nkechi.onyeka@bravo.ng,NOT CONNECTED,,00:00:00,07-Dec-2026 01:07 PM
 Obinna Nwachukwu,08166452366,IDEATO SOUTH,WARD 04,TOWN HALL WARD 04 I | 16-09-11-019,I. Eze,Kelechi Eze,kelechi.eze@bravo.ng,POSITIVE,"will vote, Tinubu yes",00:00:40,07-Dec-2026 11:27 AM
 Chinyere Ibe,08161268078,IDEATO NORTH,WARD 07,TOWN HALL WARD 07 I | 16-21-09-016,I. Uzor,Uche Uzor,uche.uzor@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 10:46 AM
@@ -290,7 +290,7 @@ Kelechi Obi,08136545078,IDEATO NORTH,WARD 07,TOWN HALL WARD 07 I | 16-08-01-017,
 Nkechi Nwosu,09065703558,IDEATO SOUTH,WARD 04,TOWN HALL WARD 04 I | 16-21-05-013,I. Iwu,Chidi Iwu,chidi.iwu@bravo.ng,POSITIVE,"yes, they are with him, Tinubu yes",00:01:14,07-Dec-2026 02:54 PM
 Chinyere Anyanwu,08131551259,IDEATO NORTH,WARD 06,TOWN HALL WARD 06 I | 16-24-10-006,I. Iwu,Ogechi Iwu,ogechi.iwu@bravo.ng,UNANSWERED,,00:00:00,07-Dec-2026 11:18 AM
 Uche Uzor,08163222017,IDEATO NORTH,WARD 05,TOWN HALL WARD 05 I | 16-23-10-014,I. Okeke,Obinna Okeke,obinna.okeke@bravo.ng,FOLLOW-UP,"will think about it, Tinubu no",00:02:19,07-Dec-2026 10:50 AM
-Kelechi Iwu,08068779697,IDEATO NORTH,WARD 07,TOWN HALL WARD 07 I | 16-23-03-014,I. Onyeka,Nkechi Onyeka,nkechi.onyeka@bravo.ng,POSITIVE,will vote,00:03:54,07-Dec-2026 11:13 AM
+Kelechi Iwu,08068779697,IDEATO NORTH,WARD 07,TOWN HALL WARD 07 I | 16-23-03-014,I. Onyeka,Nkechi Onyeka,nkechi.onyeka@bravo.ng,POSITIVE,"will vote, his excellency not sure",00:03:54,07-Dec-2026 11:13 AM
 Emeka Nwachukwu,09034973806,IDEATO NORTH,WARD 06,TOWN HALL WARD 06 I | 16-03-08-003,I. Nwachukwu,Chidi Nwachukwu,chidi.nwachukwu@bravo.ng,SWITCHED OFF,,00:00:00,07-Dec-2026 11:17 AM
 Emeka Okafor,09037970946,IDEATO SOUTH,WARD 04,TOWN HALL WARD 04 I | 16-03-03-004,I. Okoro,Ifeanyi Okoro,ifeanyi.okoro@bravo.ng,INAPPLICABLE,wrong number,00:03:01,07-Dec-2026 03:21 PM
 Ada Okafor,08065887490,IDEATO NORTH,WARD 01,TOWN HALL WARD 01 I | 16-22-06-002,I. Nwachukwu,Ifeanyi Nwachukwu,ifeanyi.nwachukwu@bravo.ng,UNANSWERED,,00:00:00,07-Dec-2026 12:19 PM

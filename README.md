@@ -18,10 +18,11 @@ You can download one candidate at a time, or **all candidates together in one PD
 
 Everything runs in the browser. The call files are never uploaded anywhere.
 
-## The 7 apps and who they call for
+## The 8 apps and who they call for
 
 | App | Calls for | Where |
 |---|---|---|
+| Gov. Hope Uzodinma (Imo West) | Governor Hope Uzodinma (APC, Senate), then the President | All 12 Imo West LGAs |
 | Prince Alex Mbata (Imo East) | Alex Mbata (Senate), the House of Reps candidate for the LGA, and in Ahiazu Mbaise the State Assembly candidate | Mbata in all 9 LGAs; Akarachi Amadi in Ikeduru and Mbaitoli; Tochukwu Chinedu Okere in Owerri Municipal, North and West; Doris Anyanwu (State Assembly) in Ahiazu Mbaise |
 | Sen. Patrick Ndubueze (Imo North) | Patrick Ndubueze (Senate), and the House of Reps candidate for the LGA | Ndubueze in all 6 LGAs; Jonas Okeke Onwuegbuchulam in Ehime Mbano, Ihitte/Uboma and Obowo; Emmanuel Agasu in Isiala Mbano, Okigwe and Onuimo |
 | Hon. Mathew Nwogu | Nwogu | Aboh Mbaise, Ngor Okpala |
@@ -31,6 +32,8 @@ Everything runs in the browser. The call files are never uploaded anywhere.
 | Hon. Cosmas Maduba | Cosmas Nwabueze Maduba | Isu, Njaba, Nkwerre, Nwangele |
 
 **The merged candidates' own apps are declared too:** Akarachi Amadi, Tochukwu Okere, Doris Anyanwu, Jonas Okeke Onwuegbuchulam and Emmanuel Agasu. Their slots sit under *Merged candidates' own apps (optional)*. Upload a file there only if calls are also made on that app; those calls count for that candidate and the President, alongside the senator's-app calls.
+
+**Governor Hope Uzodinma is counted wherever he is named.** He has his own app (first slot). On every other app, a conversation whose feedback names him counts for him too, with the answer given for him: "Mbata yes, governor no, president yes" gives Mbata Yes, the Governor No and the President Yes. He can be named as Uzodinma (or Uzodimma), Gov, Governor, His Excellency, or Hope ("Hope yes", "Gov Hope no"). "I hope…", "we hope so" and "hope to…" are not counted as his name. Calls that do not name him are not counted for him on the other apps. His report says how many of his calls came from his own app and how many from mentions elsewhere, and the answers CSV has an "Also named in feedback" column. On his own app, "senator" means him.
 
 **Order on a call:** Senate first, then House of Reps, then State Assembly, then the President. In Ahiazu Mbaise agents ask about Mbata, Doris Anyanwu, then President Tinubu. Agents can name Doris by name or by role ("assembly", "house of assembly", "madam", or "hon" where no Rep is asked on the call), or answer in order ("Yes, No, Yes").
 

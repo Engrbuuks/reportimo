@@ -30,6 +30,13 @@
        is used.
   Calls on single-candidate apps, and calls in LGAs where an app asks about one
   candidate only, are passed through unchanged.
+
+  Named anywhere: Governor Hope Uzodinma (MENTION_ANYWHERE in profiles.js) has
+  his own app, and on every other app a conversation whose feedback names him
+  ("Gov yes", "Uzodinma no", "Hope not sure", "his excellency 100%") counts for
+  him too, with the answer given for him. Calls that do not name him are not
+  counted for him on those apps, so nothing is assumed. Naming him also keeps
+  his answer apart from the other candidates' answers in the same note.
 */
 (function () {
   const R = window.RULES;
@@ -107,6 +114,16 @@
   const BOTH = ['both', 'both of them', 'all of them', 'the two', 'two of them', 'all two', 'all the candidates', 'everybody', 'everyone', 'all candidates', 'all'];
   const ONLY = /\bonly\b|\balone\b/;
 
+  /* "Hope" is the Governor's name and an everyday word. It names him only when it
+     is not the verb: "I hope", "we hope so", "hope to see", "hope he wins" are
+     not mentions; "Hope yes", "Gov Hope no", "Hope: not sure" are. */
+  function isHopeName(t, at, end) {
+    const before = t.slice(Math.max(0, at - 14), at), after = t.slice(end, end + 12);
+    if (/\b(i|we|they|you|he|she|let'?s|lets|really|just|still|and|i'm|we're|am|are|is|no|high|in|with|our|my|great|full|of)\s+$/.test(before) && !/\b(gov|governor|excellency)\s*$/.test(before)) return false;
+    if (/^\s+(to|that|so|for|you|we|he|she|they|it|is|was|of|this|things|things|god|and|all)\b/.test(after)) return false;
+    return true;
+  }
+
   /* Where each candidate is named in a piece of text. */
   function mentions(text, cands) {
     const t = text.toLowerCase();
@@ -117,7 +134,11 @@
       const words = [...c.aliases, ...(roles[c.role] === 1 ? (ROLE_WORDS[c.role] || []).filter(w => !(c.role === 'assembly' && roles.rep && HON.includes(w))) : [])];
       words.forEach(w => {
         const re = new RegExp('(^|[^a-z0-9])' + reEsc(w) + '(?=$|[^a-z0-9])', 'g');
-        let m; while ((m = re.exec(t))) out.push({ at: m.index + m[1].length, end: m.index + m[1].length + w.length, ids: [c.id] });
+        let m; while ((m = re.exec(t))) {
+          const at = m.index + m[1].length, end = at + w.length;
+          if (w === 'hope' && !isHopeName(t, at, end)) continue;
+          out.push({ at, end, ids: [c.id] });
+        }
       });
     });
     BOTH.forEach(w => {
@@ -216,16 +237,22 @@
       const candsIn = lga => app.candidates.filter(c => c.lgas === 'all' || (lga && c.lgas.includes(lga))).map(c => ({ ...byId[c.id], id: c.id }));
       const shared = app.candidates.length > 1;
       if (shared) log[app.id] = [];
+      /* Candidates not asked on this app but counted whenever the feedback names
+         them (the Governor). Only their names count here, never role words. */
+      const extras = (window.MENTION_ANYWHERE || []).filter(id => !app.candidates.some(c => c.id === id) && byId[id])
+        .map(id => ({ ...byId[id], id, role: 'named-' + id }));
       rows.forEach(r => {
         const lga = match(r.Location);
         if (!lga) { const k = clean(r.Location) || '(blank)'; (unknownLga[app.id] = unknownLga[app.id] || {})[k] = ((unknownLga[app.id] || {})[k] || 0) + 1; }
         const base = { ...r, Location: lga || r.Location };
         const cands = candsIn(lga);
         const push = (id, row, how) => { out[id].rows.push(row); out[id].how[how] = (out[id].how[how] || 0) + 1; out[id].apps.add(app.id); };
-        if (cands.length < 2) { cands.forEach(c => push(c.id, base, 'single')); return; }
-
         const cls = mapStatus(r.Status, overrides);
         const fb = clean(r.Feedback);
+        /* Named on this call although this app does not ask about them. */
+        const named = fb && IMP.has(cls) ? extras.filter(e => mentions(fb, [e]).length) : [];
+        if (cands.length < 2 && !named.length) { cands.forEach(c => push(c.id, base, 'single')); return; }
+        if (!log[app.id]) log[app.id] = [];
         const entry = { r: base, lga, cands: cands.map(c => c.id), read: {} };
         const wrong = fb && IMP.has(cls) && R.wrongNumber.some(k => new RegExp('(^|[^a-z])' + reEsc(k) + '($|[^a-z])', 'i').test(fb));
         if (!cls || !IMP.has(cls) || cls === 'inapplicable' || cls === 'wrongnumber' || wrong) {
@@ -234,8 +261,17 @@
           log[app.id].push(entry); return;
         }
         const t = ' ' + fb.toLowerCase() + ' ';
-        const read = readNote(fb, cands);
-        const procedural = Object.values(read).every(x => !x.verdict) && PROCEDURAL.some(k => t.includes(k));
+        const read = readNote(fb, cands.concat(named));
+        /* A named extra candidate counts only when the note gives an answer for them. */
+        entry.named = [];
+        named.forEach(e => {
+          const a = read[e.id];
+          if (!a || !a.verdict || (a.how !== 'name' && a.how !== 'both')) return;
+          const status = STATUS_OF[a.verdict];
+          push(e.id, { ...base, Status: status, Feedback: a.text }, 'mention');
+          entry.named.push({ id: e.id, verdict: a.verdict, status });
+        });
+        const procedural = cands.every(c => !read[c.id].verdict) && PROCEDURAL.some(k => t.includes(k));
         cands.forEach(c => {
           const a = read[c.id];
           let status, text, how = a.how;

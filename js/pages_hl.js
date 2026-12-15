@@ -221,7 +221,7 @@
     const pages = [];
 
     // 0. Cover
-    pages.push(cover(L, { run, date, day: X.day, title: 'Daily Report', name: `${({ Honorable: 'Hon. ', 'Distinguished Senator': 'Sen. ', President: 'President ' })[P.candidateTitle] || ''}${P.candidateName}`, sub: P.constituency,
+    pages.push(cover(L, { run, date, day: X.day, title: 'Daily Report', name: `${({ Honorable: 'Hon. ', 'Distinguished Senator': 'Sen. ', President: 'President ', Governor: 'Gov. ' })[P.candidateTitle] || ''}${P.candidateName}`, sub: P.constituency,
       face: P.candidateFace, logo: P.partyLogo, sky: skyline(M, L.accent), foot: P.submissionLabel,
       big1: fmt(M.impressions), lab1: 'voters engaged in conversation today', big2: pct(M.supportRate), lab2: `of voters engaged back ${esc(P.shortName)}` }));
 
