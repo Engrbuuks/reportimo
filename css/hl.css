@@ -139,3 +139,15 @@
 .hwords.sm b { font-size: 28px; min-width: 40px; }
 .hwords.sm span { font-size: 11.5px; }
 .hlpage .iglg { color: #fff; }
+/* Day by day table on the dark pages */
+.trtab.dark { font-size: 12px; color: #fff; }
+.trtab.dark th { background: rgba(255,255,255,.12); color: #fff; padding: 6px 8px; }
+.trtab.dark td { padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,.16); }
+.trtab.dark td.up { color: #9BDD8E; } .trtab.dark td.dn { color: #FFB08A; }
+.trtab.dark tr.tot td { border-top: 1.5px solid var(--acc); color: var(--acc); }
+.trtab.dark.sm { font-size: 10.5px; } .trtab.dark.sm td { padding: 3px 6px; } .trtab.dark.sm th { padding: 4px 6px; }
+/* Outcomes by candidate: up to fifteen columns on one portrait page */
+.htab.out { font-size: 9.2px; }
+.htab.out th { font-size: 7.6px; padding: 3px 2px; }
+.htab.out td { padding: 3.6px 2px; }
+.htab.out th:first-child, .htab.out td:first-child { white-space: nowrap; padding-right: 6px; }

@@ -101,14 +101,19 @@
   const sum = a => a.reduce((x, y) => x + y, 0);
   const zero = keys => Object.fromEntries(keys.map(k => [k, 0]));
 
-  function needsOf(fb) {
+  /* Each note is read once and remembered: long periods read the same notes many times. */
+  const remember = fn => { const seen = new Map(); return fb => { let v = seen.get(fb); if (v === undefined) { if (seen.size > 50000) seen.clear(); v = fn(fb); seen.set(fb, v); } return v; }; };
+  const needsOf = remember(fb => {
     const t = ' ' + fb.toLowerCase() + ' ';
     return R.needs.filter(n => hasAny(t, n.kw)).map(n => n.label);
-  }
-  function grievancesOf(fb) {
+  });
+  const grievancesOf = remember(fb => {
     const t = ' ' + fb.toLowerCase() + ' ';
     return R.grievances.filter(g => hasAny(t, g.kw)).map(g => g.label);
-  }
+  });
+  const saysWrongNumber = remember(fb => hasAny(' ' + fb.toLowerCase() + ' ', R.wrongNumber));
+  const reclassAs = { followup: remember(fb => reclassify('followup', fb)), negative: remember(fb => reclassify('negative', fb)) };
+  const gramsOf = remember(t => { const w = t.toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean); const g = []; for (let i = 0; i + 4 <= w.length; i++) g.push(w.slice(i, i + 4).join(' ')); return g; });
   const STOP = new Set(['the', 'a', 'an', 'his', 'her', 'their', 'our', 'my', 'this', 'that', 'there', 'here', 'home', 'town', 'area', 'community', 'village', 'school', 'church', 'market', 'house', 'compound', 'street', 'road', 'ward', 'time', 'all', 'it', 'him', 'them', 'us', 'order', 'future', 'place', 'general', 'front', 'need', 'last', 'next', 'least', 'case', 'fact', 'length', 'all', 'once', 'first', 'times', 'detail', 'details']);
   const BREAK = new Set(['and', 'or', 'but', 'did', 'does', 'do', 'not', 'is', 'was', 'are', 'were', 'has', 'have', 'had', 'to', 'for', 'so', 'he', 'she', 'they', 'we', 'it', 'because', 'since', 'with', 'who', 'which', 'when', 'if', 'then', 'that', 'will', 'would', 'should', 'can', 'could', 'be', 'been', 'needs', 'need', 'of', 'on', 'by', 'as', 'also', 'still', 'too', 'very', 'please', 'again', 'yet', 'now', 'there', 'months', 'years', 'since', 'last']);
   function communitiesIn(fb) {
@@ -148,8 +153,8 @@
       const fb = clean(r.Feedback);
       const orig = cls;
       /* Wrong number or language barrier in the feedback always means Wrong number. */
-      if (fb && IMP.includes(cls) && cls !== 'wrongnumber' && hasAny(' ' + fb.toLowerCase() + ' ', R.wrongNumber)) cls = 'wrongnumber';
-      else if (recl) cls = reclassify(cls, fb);
+      if (fb && IMP.includes(cls) && cls !== 'wrongnumber' && saysWrongNumber(fb)) cls = 'wrongnumber';
+      else if (recl && reclassAs[cls]) cls = reclassAs[cls](fb);
       if (cls !== orig) { const k = orig + '>' + cls; reclassCounts[k] = (reclassCounts[k] || 0) + 1; }
       const puRaw = clean(r.PU);
       const bar = puRaw.lastIndexOf('|');
@@ -167,7 +172,7 @@
     if (opts.telco && opts.telco.size) {
       recs.forEach(x => { const t = opts.telco.get(x.phone.slice(-10)); if (t) { x.gender = t.gender; x.tier = t.tier; } });
     }
-    const M = { profile, recs, unknownStatuses, reclassCounts, opts };
+    const M = { profile, recs, unknownStatuses, reclassCounts, opts, period: opts.period || null };
     const dials = recs.length;
     M.dials = dials;
     M.cls = zero([...IMP, ...NON]);
@@ -203,7 +208,16 @@
     const days = Object.entries(dayCount).sort((a, b) => b[1] - a[1]);
     M.callDate = days.length ? new Date(days[0][0]) : null;
     M.otherDays = days.slice(1).map(d => ({ date: new Date(d[0]), n: d[1] }));
-    const times = dated.map(x => x.when.getTime());
+    /* A report on several days is dated to its last day; the full range is in M.period. */
+    if (M.period) { M.callDate = M.period.to; M.otherDays = []; }
+    /* Over several days, clock times are compared by time of day, so 09:00 on any
+       day is the same 09:00. On one day nothing changes. */
+    M.manyDays = days.length > 1;
+    M.daysCalled = days.length;
+    const tod = d => M.manyDays ? new Date(2000, 0, 1, d.getHours(), d.getMinutes(), d.getSeconds()).getTime() : d.getTime();
+    const lastOfDay = {};
+    dated.forEach(x => { const k = x.when.toDateString(); lastOfDay[k] = Math.max(lastOfDay[k] || 0, x.when.getTime()); });
+    const times = dated.map(x => tod(x.when));
     M.firstCall = times.length ? new Date(Math.min(...times)) : null;
     M.lastCall = times.length ? new Date(Math.max(...times)) : null;
 
@@ -257,19 +271,25 @@
 
     // agents
     const agents = group(x => x.agent);
-    const lastAll = M.lastCall ? M.lastCall.getTime() : 0;
     agents.forEach(a => {
-      const ts = a.list.filter(x => x.when).map(x => x.when.getTime());
+      const on = a.list.filter(x => x.when), ts = on.map(x => tod(x.when));
       a.first = ts.length ? new Date(Math.min(...ts)) : null;
       a.last = ts.length ? new Date(Math.max(...ts)) : null;
-      const hrs = a.first ? Math.max((a.last - a.first) / 3600000, 0.25) : 1;
+      /* Hours on the line, added up day by day. */
+      const span = {};
+      on.forEach(x => { const k = x.when.toDateString(), t = x.when.getTime(), s = span[k] = span[k] || [t, t]; s[0] = Math.min(s[0], t); s[1] = Math.max(s[1], t); });
+      const worked = Object.entries(span);
+      a.days = worked.length;
+      const hrs = worked.length ? sum(worked.map(([, s]) => Math.max((s[1] - s[0]) / 3600000, 0.25))) : 1;
       a.dialsPerHour = a.dials / hrs;
       a.talkMin = sum(a.list.map(x => x.dur)) / 60;
       const conn = a.list.filter(x => x.dur > 0);
       a.avgCall = conn.length ? sum(conn.map(x => x.dur)) / conn.length : 0;
       const conv = a.list.filter(x => x.imp);
       a.feedbackRate = conv.length ? conv.filter(x => x.hasFb).length / conv.length : 0;
-      a.earlyFinish = a.last && lastAll && (lastAll - a.last.getTime()) / 60000 >= R.earlyFinishMinutes;
+      /* Finished well before the team: on the day, or on at least half of the days worked. */
+      a.earlyDays = worked.filter(([k, s]) => (lastOfDay[k] - s[1]) / 60000 >= R.earlyFinishMinutes).length;
+      a.earlyFinish = a.earlyDays > 0 && a.earlyDays >= a.days / 2;
       a.name = a.key;
       const p = a.key.split(' ');
       a.short = p.length > 1 ? `${p[0]} ${p[1][0]}.` : a.key;
@@ -285,7 +305,7 @@
       const start = new Date(M.firstCall); start.setMinutes(start.getMinutes() < 30 ? 0 : 30, 0, 0);
       const slots = []; for (let t = start.getTime(); t <= M.lastCall.getTime(); t += 1800000) slots.push(t);
       M.slots = slots.map(t => new Date(t));
-      M.agentSlots = agents.map(a => { const arr = slots.map(() => 0); a.list.forEach(x => { if (!x.when) return; const i = Math.floor((x.when.getTime() - start.getTime()) / 1800000); if (i >= 0 && i < arr.length) arr[i]++; }); return arr; });
+      M.agentSlots = agents.map(a => { const arr = slots.map(() => 0); a.list.forEach(x => { if (!x.when) return; const i = Math.floor((tod(x.when) - start.getTime()) / 1800000); if (i >= 0 && i < arr.length) arr[i]++; }); return arr; });
     } else { M.slots = []; M.agentSlots = []; }
 
     // feedback analysis
@@ -316,7 +336,7 @@
     const lenCost = q => Math.abs(Math.min(q.fb.length, 400) - 140);
     pool.sort((a, b) => (needsOf(b.fb).length + grievancesOf(b.fb).length) - (needsOf(a.fb).length + grievancesOf(a.fb).length) || lenCost(a) - lenCost(b));
     const picked = []; const usedWard = {}; const seen = new Set();
-    const grams = t => { const w = t.toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean); const g = []; for (let i = 0; i + 4 <= w.length; i++) g.push(w.slice(i, i + 4).join(' ')); return g; };
+    const grams = gramsOf;
     const fresh = x => !grams(x.fb).some(g => seen.has(g));
     const want = ['positive', 'positive', 'undecided', 'undecided', 'positive'];
     for (const w of want) {
@@ -329,5 +349,5 @@
     return M;
   };
 
-  window.METRIC_UTILS = { norm, clean, titleCase, median };
+  window.METRIC_UTILS = { norm, clean, titleCase, median, parseDate };
 })();

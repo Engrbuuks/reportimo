@@ -21,6 +21,21 @@
   const signed = n => (n >= 0 ? '+' : '') + n;
   const hr = h => String(h).padStart(2, '0') + ':00';
 
+  /* "14 to 17 December 2026", "28 November to 3 December 2026". */
+  function rangeText(a, b, month = 'long') {
+    const f = (d, o) => d.toLocaleDateString('en-GB', o), D = { day: 'numeric' }, DM = { day: 'numeric', month }, DMY = { day: 'numeric', month, year: 'numeric' };
+    if (a.toDateString() === b.toDateString()) return f(b, DMY);
+    const sameY = a.getFullYear() === b.getFullYear(), sameM = sameY && a.getMonth() === b.getMonth();
+    return `${f(a, sameM ? D : sameY ? DM : DMY)} to ${f(b, DMY)}`;
+  }
+  /* The words that change when a report covers more than one day (M.period). */
+  function words(M) {
+    const p = M.period;
+    if (!p) return { multi: false, now: 'today', on: 'today', Now: 'Today', the: 'the day', report: 'Daily Report', hello: 'Daily report,', callDate: 'Call date', live: '● LIVE · DAILY', tell: 'tells', tag: 'Today', calls: "Today's calls", hours: 'How the day unfolded', inFeedback: "in today's feedback", team: "today's team average" };
+    const n = p.days.length, now = n > 1 ? `over ${n} days` : 'in the period';
+    return { multi: true, now, on: 'on these dates', Now: n > 1 ? `Over ${n} days,` : 'In the period,', the: 'the period', report: 'Period Report', hello: 'Period report,', callDate: 'Call dates', live: n > 1 ? `● ${n} DAYS COMBINED` : '● PERIOD REPORT', tell: 'tell', tag: 'All days', calls: 'All calls', hours: 'Calling by hour of the day', inFeedback: 'in the feedback', team: 'the team average for the period' };
+  }
+
   function ctx(M, opts) {
     const P = M.profile, th = P.theme;
     const colors = {}; R.impressionClasses.forEach(c => colors[c.key] = c.color === 'THEME' ? th.volunteer : c.color);
@@ -33,7 +48,12 @@
     const day = opts.day || 1;
     const impClasses = R.impressionClasses.map(c => ({ ...c, color: colors[c.key], def: c.def.replace('{name}', P.shortName) }));
     const allClasses = [...impClasses, ...R.nonImpressionClasses.map(n => ({ ...n, color: colors[n.key] }))];
-    return { P, th, colors, colorOf, lgaNames, day, impClasses, allClasses, generated: opts.generated || new Date() };
+    /* day is the (last) day number; dayText and dateText name the whole period. */
+    const from = opts.dayFrom || day, w = words(M);
+    const dayText = M.period && from < day ? `Days ${from} to ${day}` : `Day ${day}`;
+    const dateText = M.period ? rangeText(M.period.from, M.period.to) : longDate(M.callDate);
+    if (dayText.startsWith('Day ')) w.tell = 'tells';
+    return { P, th, colors, colorOf, lgaNames, day, dayText, dateText, w, impClasses, allClasses, generated: opts.generated || new Date() };
   }
 
   /* ---------- facts shared by several pages ---------- */
@@ -83,10 +103,10 @@
   }
   function auditKpis(M, X) {
     return [
-      ['Total dials', fmt(M.dials), 'Every number dialled today', X.th.brand],
+      ['Total dials', fmt(M.dials), `Every number dialled ${X.w.now}`, X.th.brand],
       ['Voters reached', fmt(M.impressions), `${pct(M.reachRate, 1)} of dials produced an impression`, '#2EA44F'],
       ['Supportive voters', fmt(M.supportive), `${pct(M.supportRate, 1)} of voters reached`, '#2EA44F'],
-      ['Coverage', `${fmt(M.lgaList.filter(l => l.dials > 0).length)} LGAs`, `${fmt(M.wardList.filter(w => w.dials > 0).length)} wards called today`, X.th.brand],
+      ['Coverage', `${fmt(M.lgaList.filter(l => l.dials > 0).length)} LGAs`, `${fmt(M.wardList.filter(w => w.dials > 0).length)} wards called ${X.w.now}`, X.th.brand],
       ['Avg call duration', Math.round(M.avgCall) + 's', `${fmt(M.talkMinutes)} talk minutes in total`, '#3B82F6'],
       ['Airtime used', naira(M.airtime), `${naira(M.costPerDial, 2)} per dial (impressions only)`, '#E0A800'],
       ['Cost per voter reached', naira(M.costPerReached, 2), 'Airtime ÷ voters with an impression', '#E0A800'],
@@ -166,7 +186,7 @@
     const { mid, low, weak } = hourFacts(M);
     const d = M.durByClass;
     return bullets([
-      M.peak ? `Peak output at ${hl(hr(M.peak.hour))} (${fmt(M.peak.dials)} dials). Mid morning (09:00 to 12:00) produced ${pct(share(mid, M.dials))} of the day.` : '',
+      M.peak ? `Peak output at ${hl(hr(M.peak.hour))} (${fmt(M.peak.dials)} dials). Mid morning (09:00 to 12:00) produced ${pct(share(mid, M.dials))} of ${M.period ? 'all dials' : 'the day'}.` : '',
       low && M.peak && low.dials < M.peak.dials * 0.5 ? `Volume fell to ${hl(fmt(low.dials))} at ${hr(low.hour)}. Plan staggered breaks so lines never go fully quiet.` : '',
       weak ? `Reach was weakest at ${hl(hr(weak.hour))} (${pct(weak.reach)}); voters are hardest to catch at that hour.` : '',
       `Supportive calls last about ${hl(Math.round(d.positive.med) + 's')}, volunteers ${hl(Math.round(d.volunteer.med) + 's')}. ${M.shortPositives ? `${fmt(M.shortPositives)} positives under ${R.shortPositiveSeconds} seconds should be spot checked.` : `No positives were shorter than ${R.shortPositiveSeconds} seconds.`}`
@@ -181,7 +201,7 @@
     const gaps = A.filter(a => a.feedbackRate < R.feedbackGapThreshold);
     return bullets([
       `${hl('Top 3 by impressions:')} ${top3}.`,
-      (below.length ? `${hl('Well below team average:')} ${below.map(a => `${esc(a.name)} (${a.dials} dials)`).join(', ')} made under 80% of the team average. ` : `${hl('Output:')} every call partner was within 80% of the team average. `) + (early.length ? `${hl('Early finish:')} ${early.map(a => `${esc(a.name)} stopped calling at ${hhmm(a.last)}`).join('. ')}.` : ''),
+      (below.length ? `${hl('Well below team average:')} ${below.map(a => `${esc(a.name)} (${a.dials} dials${M.period && M.daysCalled > 1 ? `, ${a.days} of ${M.daysCalled} days` : ''})`).join(', ')} made under 80% of the team average. ` : `${hl('Output:')} every call partner was within 80% of the team average. `) + (early.length ? `${hl('Early finish:')} ${early.map(a => M.manyDays ? `${esc(a.name)} stopped at least ${R.earlyFinishMinutes / 60} hours before the team on ${a.earlyDays} of ${a.days} day${a.days === 1 ? '' : 's'}` : `${esc(a.name)} stopped calling at ${hhmm(a.last)}`).join('. ')}.` : ''),
       fast ? `${hl('Speed vs depth:')} ${esc(fast.name)} logged ${fast.dials} dials at about ${Math.round(fast.dialsPerHour)} an hour, averaging ${Math.round(fast.avgCall)}s per call against a team average of ${Math.round(M.avgCall)}s.` : '',
       `${hl('Feedback gaps:')} ${gaps.length ? `${plural(gaps.length, 'agent')} recorded feedback on fewer than ${pct(R.feedbackGapThreshold)} of their conversations.` : 'every agent recorded feedback on most conversations.'}`
     ]);
@@ -237,7 +257,7 @@
       const comm = Object.entries(g.communities).sort((a, b) => b[1] - a[1]).slice(0, 6).map(c => esc(c[0])).join(', ');
       return `<tr><td class="gname">${esc(g.label)}</td><td class="gm">${CH.miniBar(g.total, gmax)} <b>${g.total}</b></td><td>${shown || '<span class="muted">None recorded</span>'}</td><td>${ed(prefix + 'comm' + i, comm || '<span class="muted">None named</span>', 'span')}</td></tr>`;
     }).join('');
-    return gs.length ? `<table class="gtab"><tr><th>Grievance</th><th>Mentions</th><th>Wards (count)</th><th>Communities named</th></tr>${grows}</table><div class="mlgs">${lg}</div>` : `<p class="muted pad">No grievances were detected in today's feedback.</p>`;
+    return gs.length ? `<table class="gtab"><tr><th>Grievance</th><th>Mentions</th><th>Wards (count)</th><th>Communities named</th></tr>${grows}</table><div class="mlgs">${lg}</div>` : `<p class="muted pad">No grievances were detected ${X.w.inFeedback}.</p>`;
   };
   /* Quotes as data so each style can lay them out its own way. */
   H.quotes = (M, X) => M.quotes.map(q => ({
@@ -247,10 +267,10 @@
   }));
   H.league = (M, cls = '') => {
     const A = M.agents;
-    const rows = A.map((a, i) => `<tr><td>${i + 1}</td><td class="an">${esc(a.name)}</td><td>${a.dials}</td><td>${pct(a.vsAvg)}</td><td class="imp">${a.imp}</td><td>${pct(a.reach)}</td><td>${a.c.positive}</td><td>${a.c.volunteer}</td><td>${a.c.undecided}</td><td>${a.c.negative}</td><td>${a.c.followup}</td><td>${pct(a.supportRate)}</td><td>${Math.round(a.avgCall)}s</td><td>${Math.round(a.talkMin)}</td><td>${pct(a.feedbackRate)}</td><td>${hhmm(a.first)} to ${hhmm(a.last)}</td><td>${Math.round(a.dialsPerHour)}</td></tr>`).join('');
-    return `<table class="rank ${cls}${A.length > 22 ? ' dense' : ''}"><tr><th>#</th><th class="an">Agent</th><th>Dials</th><th>vs avg</th><th>Impressions</th><th>Reach %</th><th>Pos</th><th>Vol</th><th>Und</th><th>Neg</th><th>F up</th><th>Support %</th><th>Avg call</th><th>Talk min</th><th>Feedback %</th><th>Active</th><th>Dials/hr</th></tr>${rows}</table>`;
+    const rows = A.map((a, i) => `<tr><td>${i + 1}</td><td class="an">${esc(a.name)}</td>${M.manyDays ? `<td>${a.days}</td>` : ''}<td>${a.dials}</td><td>${pct(a.vsAvg)}</td><td class="imp">${a.imp}</td><td>${pct(a.reach)}</td><td>${a.c.positive}</td><td>${a.c.volunteer}</td><td>${a.c.undecided}</td><td>${a.c.negative}</td><td>${a.c.followup}</td><td>${pct(a.supportRate)}</td><td>${Math.round(a.avgCall)}s</td><td>${Math.round(a.talkMin)}</td><td>${pct(a.feedbackRate)}</td><td>${hhmm(a.first)} to ${hhmm(a.last)}</td><td>${Math.round(a.dialsPerHour)}</td></tr>`).join('');
+    return `<table class="rank ${cls}${A.length > 22 ? ' dense' : ''}"><tr><th>#</th><th class="an">Agent</th>${M.manyDays ? '<th>Days</th>' : ''}<th>Dials</th><th>vs avg</th><th>Impressions</th><th>Reach %</th><th>Pos</th><th>Vol</th><th>Und</th><th>Neg</th><th>F up</th><th>Support %</th><th>Avg call</th><th>Talk min</th><th>Feedback %</th><th>Active</th><th>Dials/hr</th></tr>${rows}</table>`;
   };
-  H.leagueNote = M => `Ranked by <b>impressions</b> (voters reached), highest first; ties broken by support rate. Non impressions are not counted in the ranking. vs avg compares each call partner's dials with today's team average. Feedback % is measured on conversations only.`;
+  H.leagueNote = M => `Ranked by <b>impressions</b> (voters reached), highest first; ties broken by support rate. Non impressions are not counted in the ranking. vs avg compares each call partner's dials with ${words(M).team}.${M.manyDays ? ' Days is the number of days each one made calls; Active is the earliest and latest call on any day.' : ''} Feedback % is measured on conversations only.`;
   H.activity = (M, base, cls = '') => {
     const A = M.agents;
     const mx = Math.max(1, ...M.agentSlots.flat());
@@ -279,7 +299,7 @@
   };
 
   window.CONTENT = {
-    util: { esc, pct, fmt, naira, hl, bold, ed, hhmm, longDate, shortDate, share, plural, bullets, signed, hr },
+    util: { esc, pct, fmt, naira, hl, bold, ed, hhmm, longDate, shortDate, rangeText, words, share, plural, bullets, signed, hr },
     ctx, lgaFacts, wardFacts, hourFacts, agentFacts, glanceKpis, auditKpis, funnel, T, H
   };
 })();

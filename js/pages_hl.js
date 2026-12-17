@@ -5,7 +5,7 @@
   hairline dividers and two coloured call-out blocks.
 
   buildHighlightReports(M, opts)  the client report for one candidate (cover + 5 pages)
-  buildImoOverview(D, opts)       every call across all apps together (cover + 5 pages)
+  buildImoOverview(D, opts)       every call together, broken down by candidate (cover + 5 pages)
 
   The infographics and written findings come from js/insights.js.
 
@@ -166,8 +166,8 @@
       ${strip ? `<div class="hsec"><div class="hsect">${icon('clock', 'var(--acc)', 24)} When voters picked up <small>each column is the dials in that hour; the filled part reached someone</small></div>${strip}</div>` : ''}
       ${non.length ? `<div class="hsec"><div class="hsect">${icon('phone', 'var(--acc)', 24)} Why ${fmt(M.nonImpressions)} calls reached no one</div>${splitBar(non, 690, { h: 18 })}</div>` : ''}
       <div class="hboxes">
-        ${box1(H ? `${acc(H.head)}. ${H.text}` : `${acc(pct(M.reachRate))} of dials reached someone today.`, { icon: 'clock' })}
-        ${box2(fmt(M.qualified), `voters took a clear side today: ${fmt(M.supportive)} for and ${fmt(c.negative)} against`, { icon: 'scale' })}
+        ${box1(H ? `${acc(H.head)}. ${H.text}` : `${acc(pct(M.reachRate))} of dials reached someone ${X.w.now}.`, { icon: 'clock' })}
+        ${box2(fmt(M.qualified), `voters took a clear side ${X.w.now}: ${fmt(M.supportive)} for and ${fmt(c.negative)} against`, { icon: 'scale' })}
       </div>`);
   }
   /* Page: where to focus, what the day tells us and the next steps. */
@@ -178,7 +178,7 @@
     const quad = Q.L.length >= 2 ? IN.g.quadrant(Q, 410, 270, k, colorOf, { labels: o.labels || 10 }) : '';
     return page(L, meta, `
       ${quad ? `<div class="hsec hmaprow hq2"><div><div class="hsect">${icon('target', 'var(--acc)', 24)} Where to focus <small>${Q.level === 'ward' ? 'wards' : 'LGAs'} by support and voters still open</small></div>${quad}</div>${zoneList(Q, L)}</div>` : ''}
-      <div class="hsec"><div class="hsect">${icon('chat', 'var(--acc)', 24)} What the day tells us</div>${insightList(items, id, L)}</div>
+      <div class="hsec"><div class="hsect">${icon('chat', 'var(--acc)', 24)} What ${X.w.the} tells us</div>${insightList(items, id, L)}</div>
       ${acts.length ? `<div><div class="hsect">${icon('up', 'var(--acc)', 24)} Next steps</div>${actionTiles(acts, id + 'a')}</div>` : ''}`);
   }
 
@@ -197,7 +197,7 @@
           <h1 class="cvtitle">${esc(o.title)}</h1>
           <div class="cvname">${esc(o.name)}</div>
           <div class="cvsub">${esc(o.sub)}</div></div>
-          <div class="cvday"><b>Day ${o.day}</b><span>${esc(o.date)}</span></div>
+          <div class="cvday"><b>${o.day}</b><span>${esc(o.date)}</span></div>
           <div class="cvcand">${o.face ? `<div class="cvface"><img src="${o.face}" alt=""></div>` : ''}<div class="cvlogos">${o.logo ? `<img src="${o.logo}" alt="">` : ''}<img src="assets/common/bravo.png" alt=""></div></div>
         </div>
         ${G.photo ? `<figure class="cvphoto"><div class="cvframe"><img src="${G.photo}" alt=""></div><figcaption>${esc(G.caption || '')}</figcaption></figure>` : ''}
@@ -214,24 +214,24 @@
   window.buildHighlightReports = function (M, opts) {
     const X = C.ctx(M, opts); pageNo = 0;
     const P = X.P, th = X.th, L = lookFor(th), c = M.cls;
-    const date = longDate(M.callDate);
-    const run = `Voters Engagement · Day ${X.day} · ${P.submissionLabel}`;
+    const date = X.dateText;
+    const run = `Voters Engagement · ${X.dayText} · ${P.submissionLabel}`;
     const foot = `${P.candidateTitle} ${P.candidateName} · ${P.constituency}`;
     const F = C.lgaFacts(M);
     const pages = [];
 
     // 0. Cover
-    pages.push(cover(L, { run, date, day: X.day, title: 'Daily Report', name: `${({ Honorable: 'Hon. ', 'Distinguished Senator': 'Sen. ', President: 'President ', Governor: 'Gov. ' })[P.candidateTitle] || ''}${P.candidateName}`, sub: P.constituency,
+    pages.push(cover(L, { run, date, day: X.dayText, title: X.w.report, name: `${({ Honorable: 'Hon. ', 'Distinguished Senator': 'Sen. ', President: 'President ', Governor: 'Gov. ' })[P.candidateTitle] || ''}${P.candidateName}`, sub: P.constituency,
       face: P.candidateFace, logo: P.partyLogo, sky: skyline(M, L.accent), foot: P.submissionLabel,
-      big1: fmt(M.impressions), lab1: 'voters engaged in conversation today', big2: pct(M.supportRate), lab2: `of voters engaged back ${esc(P.shortName)}` }));
+      big1: fmt(M.impressions), lab1: 'voters engaged in conversation ' + X.w.now, big2: pct(M.supportRate), lab2: `of voters engaged back ${esc(P.shortName)}` }));
 
     // 1. Highlights of the day
     /* Dark colours (a dark Volunteer colour) are lifted so they show on the dark page. */
     const lift = col => lum(col) < .06 ? mixC(col, '#FFFFFF', .55) : col;
     const mix = X.impClasses.map(k => ({ label: k.label, v: c[k.key], color: lift(k.color) }));
-    pages.push(page(L, { run, right: date, title: 'Highlights of the day', sub: `${esc(P.candidateName)} · ${esc(P.constituency)}`, face: P.candidateFace, foot, sky: skyline(M, L.accent) }, `
+    pages.push(page(L, { run, right: date, title: `Highlights of ${X.w.the}`, sub: `${esc(P.candidateName)} · ${esc(P.constituency)}`, face: P.candidateFace, foot, sky: skyline(M, L.accent) }, `
       <div class="hrow two">
-        ${stat(`${fmt(M.impressions)} voters`, 'engaged in conversation today, each with a recorded impression')}
+        ${stat(`${fmt(M.impressions)} voters`, `engaged in conversation ${X.w.now}, each with a recorded impression`)}
         ${stat(`${pct(M.supportRate)}`, `of voters engaged back ${esc(P.shortName)}: ${acc(fmt(M.supportive))} supportive voters`, { icon: 'target' })}
       </div>
       <div class="hrow two">
@@ -251,14 +251,14 @@
       })()}
       <div class="hboxes">
         ${box1(ed('hl-tells', C.T.tells(M, X)), { icon: 'chat' })}
-        ${box2(`${F.lgas.length} LGA${F.lgas.length === 1 ? '' : 's'}`, F.best && F.lgas.length > 1 ? `reached today. Strongest support in <b>${esc(F.best.key)}</b> at ${pct(F.best.supportRate)}` : `reached today, ${fmt(M.dials)} dials in all`, { icon: 'pin' })}
+        ${box2(`${F.lgas.length} LGA${F.lgas.length === 1 ? '' : 's'}`, F.best && F.lgas.length > 1 ? `reached ${X.w.now}. Strongest support in <b>${esc(F.best.key)}</b> at ${pct(F.best.supportRate)}` : `reached ${X.w.now}, ${fmt(M.dials)} dials in all`, { icon: 'pin' })}
       </div>`));
 
     // 1b. The day in pictures, and 1c. Key insights
     if (window.INSIGHTS) {
-      pages.push(picturesPage(M, X, L, { run, right: date, title: 'The day in pictures', sub: `${esc(P.candidateName)} · ${esc(P.constituency)}`, face: P.candidateFace, foot }));
+      pages.push(picturesPage(M, X, L, { run, right: date, title: `${X.w.multi ? 'The period' : 'The day'} in pictures`, sub: `${esc(P.candidateName)} · ${esc(P.constituency)}`, face: P.candidateFace, foot }));
       const items = window.INSIGHTS.candidate(M, X, opts.prev).slice(0, 6);
-      pages.push(insightsPage(M, X, L, { run, right: date, title: 'Key insights', sub: 'What the day tells us and what to do next', face: P.candidateFace, foot }, items, window.INSIGHTS.actions(M, X), 'hl-ins'));
+      pages.push(insightsPage(M, X, L, { run, right: date, title: 'Key insights', sub: `What ${X.w.the} tells us and what to do next`, face: P.candidateFace, foot }, items, window.INSIGHTS.actions(M, X), 'hl-ins'));
     }
 
     // 2. Where support is strongest
@@ -293,7 +293,7 @@
     const needs = M.needs.filter(n => n.total > 0).slice(0, 6);
     const grv = M.grievances.filter(g => g.total > 0).slice(0, 4);
     pages.push(page(L, { run, right: date, title: 'What voters are saying', sub: 'Taken from the feedback agents recorded on each call', foot }, `
-      <div class="hquotes">${quotes.map((q, i) => `<div class="hq" data-drop>${icon('quote', 'var(--acc)', 22)}<div><div class="qt">${ed('hl-q' + i, q.text)}</div><div class="qm">${q.meta}</div></div></div>`).join('') || '<p class="hnone">No quotable feedback today.</p>'}</div>
+      <div class="hquotes">${quotes.map((q, i) => `<div class="hq" data-drop>${icon('quote', 'var(--acc)', 22)}<div><div class="qt">${ed('hl-q' + i, q.text)}</div><div class="qm">${q.meta}</div></div></div>`).join('') || '<p class="hnone">No quotable feedback ' + X.w.on + '.</p>'}</div>
       ${(() => {
         /* How voters feel: every opinion note read by the sentiment engine. */
         const S = window.analyseSentiment ? window.analyseSentiment(M) : null;
@@ -306,14 +306,14 @@
       })()}
       ${needs.length || grv.length ? `<div class="hrow two tight">
         <div class="hsec"><div class="hsect">${icon('hand', 'var(--acc)', 26)} Needs and requests <small>${fmt(M.needVoters)} voters</small></div>
-          ${needs.length ? hBars(needs.map(n => ({ label: n.label, v: n.total, note: fmt(n.total), color: L.accent })), 330, { labW: 170, noteW: 36, barH: 11, gap: 8 }) : '<p class="hnone">No needs raised today.</p>'}
+          ${needs.length ? hBars(needs.map(n => ({ label: n.label, v: n.total, note: fmt(n.total), color: L.accent })), 330, { labW: 170, noteW: 36, barH: 11, gap: 8 }) : '<p class="hnone">No needs raised ' + X.w.on + '.</p>'}
         </div>
         <div class="hsec"><div class="hsect">${icon('board', 'var(--acc)', 26)} Grievances heard</div>
-          ${grv.length ? hBars(grv.map(g => ({ label: g.label, v: g.total, note: fmt(g.total), color: '#F08A5D' })), 330, { labW: 170, noteW: 36, barH: 11, gap: 8 }) : '<p class="hnone">No grievances detected in today\'s feedback.</p>'}
+          ${grv.length ? hBars(grv.map(g => ({ label: g.label, v: g.total, note: fmt(g.total), color: '#F08A5D' })), 330, { labW: 170, noteW: 36, barH: 11, gap: 8 }) : '<p class="hnone">No grievances detected ' + X.w.inFeedback + '.</p>'}
         </div>
       </div>` : ''}
       <div class="hboxes">
-        ${box1(ed('hl-act', `Today ${acc(pct(M.supportAmongDecided))} of decided voters back ${esc(P.shortName)}. Call back the ${fmt(c.followup)} follow ups and the ${fmt(c.undecided)} undecided first.`), { icon: 'phone' })}
+        ${box1(ed('hl-act', `${X.w.Now} ${acc(pct(M.supportAmongDecided))} of decided voters back ${esc(P.shortName)}. Call back the ${fmt(c.followup)} follow ups and the ${fmt(c.undecided)} undecided first.`), { icon: 'phone' })}
         ${box2(fmt(c.volunteer), `volunteers to engage within 48 hours to mobilise their communities`, { icon: 'people' })}
       </div>`));
 
@@ -323,11 +323,24 @@
   /* ---------- progress across days (js/pages_trend.js supplies the parts) ---------- */
   window.buildHighlightProgress = function (rows, M, X, parts) {
     const P = X.P, imo = P.id === 'imo', L = imo ? IMO_LOOK : lookFor(X.th);
-    const date = longDate(M.callDate);
-    const run = imo ? `Imo Voters Engagement · Day ${X.day} · Bravo's Submission` : `Voters Engagement · Day ${X.day} · ${P.submissionLabel}`;
-    const foot = imo ? 'Bravo AEMS · All calling apps' : `${P.candidateTitle} ${P.candidateName} · ${P.constituency}`;
+    const date = X.dateText;
+    const run = imo ? `Imo Voters Engagement · ${X.dayText} · Bravo's Submission` : `Voters Engagement · ${X.dayText} · ${P.submissionLabel}`;
+    const foot = imo ? 'Bravo AEMS · All candidates' : `${P.candidateTitle} ${P.candidateName} · ${P.constituency}`;
     const k = { a: L.accent, b: '#FFFFFF', bar: 'rgba(255,255,255,.22)', grid: 'rgba(255,255,255,.14)', mute: 'rgba(255,255,255,.72)', ink: '#FFFFFF' };
     const K = parts.kpis, last = rows[rows.length - 1];
+    /* A report on several days: each date in the period, with its own figures. */
+    if (X.w.multi) return page(L, { run, right: date, title: 'Day by day', sub: `${date} · ${fmt(rows.length)} days with calls`, face: imo ? '' : P.candidateFace, foot }, `
+      <div class="hrow two">
+        ${stat(K[1][1], `${acc('voters reached')}, ${K[1][2]}`, { icon: 'phone', small: true })}
+        ${stat(K[3][1], `${acc('support on the best day')}, ${K[3][2]}`, { icon: 'up', small: true })}
+      </div>
+      <div class="hsec"><div class="hsect">${icon('grid', 'var(--acc)', 24)} Every date in the period</div>${parts.table}</div>
+      <div class="hsec"><div class="hsect">${icon('target', 'var(--acc)', 24)} Support by day</div>${parts.line(k)}</div>
+      ${rows.length <= 10 ? `<div class="hsec"><div class="hsect">${icon('people', 'var(--acc)', 24)} Voters reached, each day and in total</div>${parts.bars(k)}</div>` : ''}
+      <div class="hboxes">
+        ${box1(parts.summary, { icon: 'chat' })}
+        ${box2(K[5][1], `change in support rate from ${K[5][3]}`, { icon: 'up' })}
+      </div>`);
     return page(L, { run, right: date, title: `Progress since Day ${rows[0].day}`, sub: `${fmt(rows.length)} days recorded · Day ${rows[0].day} to Day ${last.day}`, face: imo ? '' : P.candidateFace, foot }, `
       <div class="hrow two">
         ${stat(K[1][1], `${acc('voters reached so far')}, ${K[1][2]}`, { icon: 'phone', small: true })}
@@ -345,27 +358,32 @@
       </div>`);
   };
 
-  /* ---------- the Imo overview: every call across all apps ---------- */
-  /* D = { M: all calls, apps: [{ app, M }], cands: [{ P, M }] } */
+  /* ---------- the Imo overview: every call, broken down by candidate ---------- */
+  /* D = { M: all calls, each counted once, cands: [{ P, M }] }. One call can ask
+     about several candidates, so the candidates' figures add up to more than M. */
   window.buildImoOverview = function (D, opts) {
     const M = D.M, L = IMO_LOOK; pageNo = 0;
     const X = C.ctx(M, opts);
-    const c = M.cls, date = longDate(M.callDate);
-    const run = `Imo Voters Engagement · Day ${X.day} · Bravo's Submission`;
-    const foot = 'Bravo AEMS · All calling apps · Each call counted once';
+    const c = M.cls, date = X.dateText;
+    const run = `Imo Voters Engagement · ${X.dayText} · Bravo's Submission`;
+    const foot = 'Bravo AEMS · All candidates';
     const all = [...R.impressionClasses, ...R.nonImpressionClasses].map(k => ({ key: k.key, label: k.label, color: k.color === 'THEME' ? '#7E57C2' : k.color }));
     const pages = [];
-    const apps = D.apps.filter(a => a.M && a.M.dials);
+    const isPres = x => x.P.id === 'tinubu', nameOf = x => isPres(x) ? 'President Tinubu' : x.P.shortName;
+    const cands = D.cands.filter(x => x.M && x.M.dials);
+    const byReach = cands.filter(x => x.M.impressions > 0).sort((a, b) => b.M.impressions - a.M.impressions);
+    /* The local candidate with the highest support, left out where very few voters answered. */
+    const leader = cands.filter(x => !isPres(x) && x.M.impressions >= 20).sort((a, b) => b.M.supportRate - a.M.supportRate)[0];
 
     // 0. Cover
-    pages.push(cover(L, { run, date, day: X.day, title: 'Imo Overview', name: 'Every calling app', sub: `${apps.length} app${apps.length === 1 ? '' : 's'} · ${D.cands.filter(x => x.M && x.P.id !== 'tinubu').length} candidates and the President`,
+    pages.push(cover(L, { run, date, day: X.dayText, title: 'Imo Overview', name: 'All candidates', sub: `${D.cands.filter(x => x.M && x.P.id !== 'tinubu').length} candidates and the President`,
       face: '', logo: '', sky: skyline(M, L.accent), foot: "Bravo's Submission",
-      big1: fmt(M.dials), lab1: 'dials made across all apps today', big2: fmt(M.impressions), lab2: `voters reached, ${pct(M.reachRate, 1)} of dials`, icon2: 'people' }));
+      big1: fmt(M.dials), lab1: `dials made ${X.w.now}`, big2: fmt(M.impressions), lab2: `voters reached, ${pct(M.reachRate, 1)} of dials`, icon2: 'people' }));
 
     // 1. Highlights of the day
-    pages.push(page(L, { run, right: date, title: 'Highlights of the day', sub: `Imo State · ${apps.length} calling app${apps.length === 1 ? '' : 's'} · ${D.cands.filter(x => x.M && x.P.id !== 'tinubu').length} candidates and the President`, foot, sky: skyline(M, L.accent) }, `
+    pages.push(page(L, { run, right: date, title: `Highlights of ${X.w.the}`, sub: `Imo State · ${D.cands.filter(x => x.M && x.P.id !== 'tinubu').length} candidates and the President`, foot, sky: skyline(M, L.accent) }, `
       <div class="hrow two">
-        ${stat(`${fmt(M.dials)} dials`, `made across ${acc('all calling apps')} today`)}
+        ${stat(`${fmt(M.dials)} dials`, `made for ${acc('all candidates')} ${X.w.now}`)}
         ${stat(`${fmt(M.impressions)}`, `${acc('voters reached')}, ${pct(M.reachRate, 1)} of dials ended in a conversation`, { icon: 'phone' })}
       </div>
       <div class="hrow two">
@@ -376,12 +394,12 @@
         ${stat(`${fmt(c.undecided + c.followup)}`, `${acc('persuadable voters')}: ${fmt(c.undecided)} undecided and ${fmt(c.followup)} to call back`, { icon: 'up', small: true })}
         ${stat(`${fmt(M.lgaList.filter(l => l.dials > 0).length)} LGAs`, `${acc('covered')}, ${fmt(M.wardList.filter(w => w.dials > 0).length)} wards called`, { icon: 'pin', small: true })}
       </div>
-      <div class="hmix"><div class="hmixt">Every call outcome, all apps added together</div>${splitBar(all.map(k => ({ label: k.label, v: c[k.key], color: k.color })), 690)}</div>
-      ${apps.length ? `<div class="hsec"><div class="hsect">${icon('phone', 'var(--acc)', 24)} Voters reached, by app <small>reached · support among reached</small></div>
-        ${hBars([...apps].sort((a, b) => b.M.impressions - a.M.impressions).map(a => ({ label: a.short || a.app.label, v: a.M.impressions, note: `${fmt(a.M.impressions)} · ${pct(a.M.supportRate)}`, color: L.accent })), 690, { labW: 170, noteW: 96, barH: 10, gap: 6 })}</div>` : ''}
+      <div class="hmix"><div class="hmixt">How every call ended</div>${splitBar(all.map(k => ({ label: k.label, v: c[k.key], color: k.color })), 690)}</div>
+      ${byReach.length ? `<div class="hsec"><div class="hsect">${icon('people', 'var(--acc)', 24)} Voters engaged, by candidate <small>engaged · support · one voter can be asked about several candidates</small></div>
+        ${hBars(byReach.map(x => ({ label: nameOf(x), v: x.M.impressions, note: `${fmt(x.M.impressions)} · ${pct(x.M.supportRate)}`, color: isPres(x) ? '#FFFFFF' : L.accent })), 690, { labW: 170, noteW: 96, barH: 9, gap: byReach.length > 10 ? 4.5 : 7 })}</div>` : ''}
       <div class="hboxes">
         ${box1(ed('ov-sum', `Of ${acc(fmt(M.dials))} dials, ${fmt(M.impressions)} reached a voter. ${fmt(c.positive)} were positive and ${fmt(c.volunteer)} volunteered, against ${fmt(c.negative)} negative.`), { icon: 'chat' })}
-        ${box2(`${apps.length} app${apps.length === 1 ? '' : 's'}`, `reporting today. The busiest was <b>${esc(apps.length ? [...apps].sort((a, b) => b.M.dials - a.M.dials)[0].app.label : '')}</b>`, { icon: 'grid' })}
+        ${leader ? box2(pct(leader.M.supportRate), `of voters engaged back <b>${esc(leader.P.shortName)}</b>, the highest among the local candidates`, { icon: 'star' }) : ''}
       </div>`));
 
     // 1b. The day in pictures: funnel, gauges, candidates ranked, hours
@@ -393,7 +411,7 @@
       const avg = share(loc.reduce((a, x) => a + x.M.supportive, 0), loc.reduce((a, x) => a + x.M.impressions, 0));
       const rank = cs.length ? G.dotRank(cs.map(x => ({ label: x.P.id === 'tinubu' ? 'President Tinubu' : x.P.shortName, v: x.M.supportRate, note: `${pct(x.M.supportRate)} · n=${fmt(x.M.impressions)}`, color: x.P.id === 'tinubu' ? '#FFFFFF' : L.accent, strong: x.P.id === 'tinubu' })), 690, k, { labW: 170, noteW: 100, rowH: cs.length > 10 ? 16.5 : 21, avg: loc.length ? avg : null, avgLabel: 'Local candidates' }) : '';
       const strip = G.hourStrip(M, 690, k, { h: 92 });
-      pages.push(page(L, { run, right: date, title: 'The day in pictures', sub: 'All apps together', foot }, `
+      pages.push(page(L, { run, right: date, title: `${X.w.multi ? 'The period' : 'The day'} in pictures`, sub: 'All candidates together', foot }, `
         <div class="hsec hfun"><div><div class="hsect">${icon('target', 'var(--acc)', 24)} From dial to supporter</div>${fun}</div><div class="hgauges">${G.gauge(M.reachRate, 'of dials reached someone', k, { w: 148, color: '#FFFFFF' })}${G.gauge(M.supportRate, 'of voters reached supportive', k, { w: 148 })}</div></div>
         <div class="hsec"><div class="hsect">${icon('people', 'var(--acc)', 24)} Out of every 20 voters reached</div>
           <div class="hpic"><div>${G.pictogram(R.impressionClasses.map(k2 => ({ label: k2.label, v: c[k2.key], color: k2.color === 'THEME' ? '#9C7BE0' : k2.color })), k, { size: 21, gx: 7, gy: 6 })}</div>
@@ -405,21 +423,21 @@
     // 2. Every call outcome
     const rowsOf = list => list.map(k => k.key);
     const imp = R.impressionClasses.map(k => k.key), non = R.nonImpressionClasses.map(k => k.key);
-    const head = `<tr><th>App</th><th>Dials</th><th>Reached</th>${all.map(k => `<th><i style="background:${k.color}"></i>${esc(k.label)}</th>`).join('')}</tr>`;
-    const tr = (name, m, cls) => `<tr class="${cls || ''}"><td>${esc(name)}</td><td>${fmt(m.dials)}</td><td>${fmt(m.impressions)}</td>${all.map(k => `<td>${fmt(m.cls[k.key])}</td>`).join('')}</tr>`;
-    pages.push(page(L, { run, right: date, title: 'Every call outcome', sub: 'How each dial ended, by app. Each call is counted once, as the agent coded it.', foot }, `
-      <div class="hsec"><div class="hsect">${icon('grid', 'var(--acc)', 26)} Outcome counts, all apps</div>
+    const shown = all.filter(k => c[k.key] || cands.some(x => x.M.cls[k.key]));
+    const head = `<tr><th>Candidate</th><th>Calls</th><th>Reached</th>${shown.map(k => `<th><i style="background:${k.color}"></i>${esc(k.label)}</th>`).join('')}</tr>`;
+    const tr = (name, m, cls) => `<tr class="${cls || ''}"><td>${esc(name)}</td><td>${fmt(m.dials)}</td><td>${fmt(m.impressions)}</td>${shown.map(k => `<td>${fmt(m.cls[k.key])}</td>`).join('')}</tr>`;
+    pages.push(page(L, { run, right: date, title: 'Every call outcome', sub: 'How each call ended, for all calls together and for each candidate', foot }, `
+      <div class="hsec"><div class="hsect">${icon('grid', 'var(--acc)', 26)} All calls <small>each call counted once, as the agent coded it</small></div>
         ${hBars(all.map(k => ({ label: k.label, v: c[k.key], note: `${fmt(c[k.key])} · ${pct(share(c[k.key], M.dials), 1)}`, color: k.color })), 690, { labW: 150, noteW: 110, barH: 13, gap: 8 })}
       </div>
-      <div class="hsec"><div class="hsect">${icon('phone', 'var(--acc)', 26)} By app</div>
-        <table class="htab">${head}${apps.map(a => tr(a.short || a.app.label, a.M)).join('')}${tr('All apps', M, 'tot')}</table>
-        <p class="hnote">Reached (someone answered): ${R.impressionClasses.map(k => k.label).join(', ')}. No contact: ${R.nonImpressionClasses.map(k => k.label).join(', ')}. Feedback that says wrong number or language barrier is always counted as Wrong number.</p>
+      <div class="hsec"><div class="hsect">${icon('people', 'var(--acc)', 26)} By candidate <small>by the answer voters gave about each one</small></div>
+        <table class="htab out">${head}${cands.map(x => tr(nameOf(x), x.M)).join('')}${tr('All calls', M, 'tot')}</table>
+        <p class="hnote">One call can ask about several candidates, so the rows add up to more than All calls. Reached (someone answered): ${R.impressionClasses.map(k => k.label).join(', ')}. No contact: ${R.nonImpressionClasses.map(k => k.label).join(', ')}. Feedback that says wrong number or language barrier is always counted as Wrong number.</p>
       </div>`));
 
     // 3. Candidates and LGAs
-    const cands = D.cands.filter(x => x.M && x.M.dials);
     const lgas = [...M.lgaList].filter(l => l.dials > 0).sort((a, b) => b.dials - a.dials);
-    pages.push(page(L, { run, right: date, title: 'Candidates and LGAs', sub: 'Each candidate counts only the answers voters gave about them. On the senators\' apps one call can count for two candidates.', foot }, `
+    pages.push(page(L, { run, right: date, title: 'Candidates and LGAs', sub: 'Each candidate counts only the answers voters gave about them. One call can count for more than one candidate.', foot }, `
       <div class="hsec"><div class="hsect">${icon('star', 'var(--acc)', 26)} Support by candidate</div>
         <table class="htab cand"><tr><th>Candidate</th><th>Calls</th><th>Engaged</th><th>Positive</th><th>Volunteer</th><th>Undecided</th><th>Negative</th><th>Support</th><th>Net</th></tr>
         ${cands.map(x => `<tr><td>${esc(x.P.shortName)}<small>${esc(x.P.constituency.replace(/ (Federal|State) Constituency| Senatorial District/, ''))}</small></td><td>${fmt(x.M.dials)}</td><td>${fmt(x.M.impressions)}</td><td>${fmt(x.M.cls.positive)}</td><td>${fmt(x.M.cls.volunteer)}</td><td>${fmt(x.M.cls.undecided)}</td><td>${fmt(x.M.cls.negative)}</td><td class="acc">${pct(x.M.supportRate)}</td><td>${signed(x.M.netSupport)}</td></tr>`).join('')}</table>
@@ -428,10 +446,10 @@
         <div><div class="hsect">${icon('pin', 'var(--acc)', 26)} LGAs called <small>support rate, highest first</small></div>
         <div class="hlgalist">${[...lgas].sort((a, b) => b.supportRate - a.supportRate).map(l => `<div><b>${esc(l.key)}</b><em>${pct(l.supportRate)}</em></div>`).join('')}</div></div>
       </div>`));
-    // 4. Key insights across every app
+    // 4. Key insights across all candidates
     if (window.INSIGHTS) {
       const items = window.INSIGHTS.overview(D, X, opts.prev).slice(0, 6);
-      pages.push(insightsPage(M, X, L, { run, right: date, title: 'Key insights', sub: 'Across every calling app · what to do next', foot }, items, window.INSIGHTS.ovActions(D, X), 'ov-ins', { labels: 12 }));
+      pages.push(insightsPage(M, X, L, { run, right: date, title: 'Key insights', sub: 'Across all candidates · what to do next', foot }, items, window.INSIGHTS.ovActions(D, X), 'ov-ins', { labels: 12 }));
     }
     return pages.join('');
   };

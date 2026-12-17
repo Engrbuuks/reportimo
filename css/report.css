@@ -298,3 +298,7 @@
 .ia .iat b { display: inline; font-size: inherit; color: var(--hl); }
 .iih svg, .ia svg { margin: 0 !important; display: inline-block !important; }
 .igfun { margin-top: 12px; width: 100%; display: flex; justify-content: center; }
+/* Day by day table for a report on several days */
+.trtab tr.tot td { font-weight: 700; border-top: 1.5px solid var(--brandStrong); border-bottom: 0; }
+.trtwo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.trtab.sm { font-size: 8.4px; } .trtab.sm td { padding: 1.4px 4px; } .trtab.sm th { padding: 2px 4px; }

@@ -32,3 +32,11 @@
 }
 .tabs button.imo { border-color: #A6D13A; }
 .tabs button.imo.on { background: #222C66; border-color: #222C66; }
+/* The dates a report covers */
+#spanInfo { margin: 0 0 10px; }
+.spandays { margin-top: 5px; max-height: 170px; overflow-y: auto; }
+.spandays div { display: flex; justify-content: space-between; gap: 8px; color: var(--ui); }
+.spandays .off { color: var(--uiMute); opacity: .8; }
+#allDates, #goMulti { padding: 5px 10px; font-size: 11.5px; font-weight: 600; margin-top: 6px; }
+#spanDates .grid2 > label { min-width: 0; }
+#spanDates input[type=date] { padding: 7px 5px; font-size: 12px; min-width: 0; }

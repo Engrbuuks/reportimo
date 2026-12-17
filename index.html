@@ -19,6 +19,14 @@
 
     <section class="step">
       <h3><i>1</i> App exports</h3>
+      <label>This report covers<select id="span"><option value="one">One day</option><option value="multi">More than one day</option></select></label>
+      <div id="spanDates" hidden>
+        <div class="grid2">
+          <label>First date<input type="date" id="from"></label>
+          <label>Last date<input type="date" id="to"></label>
+        </div>
+        <div id="spanInfo" class="readbox"></div>
+      </div>
       <label class="drop" id="dropAll"><input type="file" id="allFiles" accept=".csv,text/csv" multiple><span>Drop one or more CallSessions CSVs here.<br><small>Each file is matched to its app by name or by the LGAs it called.</small></span></label>
       <div id="slots" class="slots"></div>
       <details class="opt">
@@ -66,7 +74,7 @@
 
     <section class="step">
       <h3><i>5</i> Imo overview</h3>
-      <p class="note" style="margin-top:0">One dashboard with every call from all the apps added together. Each call is counted once, as the agent coded it.</p>
+      <p class="note" style="margin-top:0">One dashboard with every call added together, broken down by candidate.</p>
       <div class="dl"><button id="pdfImo" disabled>Download Imo overview (PDF)</button></div>
     </section>
 

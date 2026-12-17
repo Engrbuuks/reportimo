@@ -6,7 +6,7 @@ A web page that turns the CallSessions CSV exports from the **8 main Imo apps** 
 * **Internal audit**: 10 pages, or 11 with a telco match file.
 * **Sentiment analysis**: 5 pages plus the feedback register.
 
-It also produces the **Imo overview**: one dashboard of every call from all the apps added together. Each call is counted once, as the agent coded it.
+It also produces the **Imo overview**: one dashboard of every call added together, broken down by candidate. The totals count each call once, as the agent coded it. One call can ask about several candidates, so the candidates' figures add up to more than the total.
 
 There are three report styles:
 
@@ -47,6 +47,7 @@ This list lives in `js/profiles.js` (`IMO_APPS`). Change it there if the apps or
 2. Drop the day's CSV from each app onto the upload box. You can drop all 8 at once.
    * Each file is matched to its app by its file name (for example a name containing "mbata" or "ozb"), or by the LGAs it called.
    * If a file lands in the wrong place, use **Choose** or **Replace** next to the right app.
+   * For a report on several days, choose **More than one day** first. See *Reports on more than one day* below.
 3. Pick a candidate under **Candidate**. The box below it shows how many calls belong to them and how each answer was read.
 4. Check the settings: **Calls started on** (used to number the days), airtime rate and report style.
 5. If **New statuses found** appears, say what each status means. The generator remembers your choice.
@@ -63,6 +64,22 @@ This list lives in `js/profiles.js` (`IMO_APPS`). Change it there if the apps or
    * tick **Background graphics**
 
    Use Chrome or Edge.
+
+## Reports on more than one day
+
+1. Under **App exports**, set **This report covers** to **More than one day**.
+2. Drop the files for every day: one file per app per day, files that already hold several days, or a mix. Files for the same app are put together, not replaced. A call that is in two files is counted once.
+3. **First date** and **Last date** are filled in from the files. Change them to report on part of the period; calls outside the dates are left out.
+4. The box under the dates lists every date with its number of calls, and any date (Monday to Saturday) with none.
+
+What changes in the reports:
+
+* Every heading, footer and file name shows the full range, for example *14 to 17 December 2026* and *Days 7 to 10*. "Daily Report" becomes "Period Report", and "today" becomes "over 4 days".
+* The *Progress since Day 1* page is replaced by **Day by day**: every date in the period with its dials, voters reached, support, net support and change, and a total row.
+* Hours of the day are added together across the days. The agent table gains a **Days** column, and dials per hour uses the hours worked on each day.
+* Each day is still saved separately in the daily history.
+
+If files with several days are loaded while **One day** is selected, a message offers a button to report on all the days.
 
 ## How shared calls are read
 
@@ -108,6 +125,8 @@ A day's figures are replaced if you upload that day's files again, app by app, s
 * **Load history file** adds a saved copy, for example on another computer.
 * **Clear history** removes every saved day from this browser.
 
+The list shows the number of calls saved for each day.
+
 History lives in the browser where the reports were built. If several people build reports, share the history file, or have one person build them.
 
 ## Infographics and key insights
@@ -131,7 +150,7 @@ Findings are worked out from the day's calls: change since the day before
 between LGAs, where opposition gathers, the best hour to call, why calls
 failed, volunteers, LGAs not yet called, top requests and grievances, and
 on the overview the leading candidate, the President against the local
-ticket, and call-list quality by app. Places with too few conversations
+ticket, and call-list quality by candidate. Places with too few conversations
 are left out. Every finding and next step can be edited before printing.
 
 The Classic and Dashboard styles get one "Key insights and next steps" page

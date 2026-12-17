@@ -167,17 +167,17 @@
       ? `<header class="dhb">
           <div class="logo"><img src="${P.partyLogo}" alt=""></div>
           <div class="tt">
-            <div class="ey">Daily Report · Day ${X.day} · ${esc(P.division)}</div>
+            <div class="ey">${X.w.report} · ${X.dayText} · ${esc(P.division)}</div>
             <h1>${esc(head.bigTitle || 'Voters Engagement')}</h1>
             <div class="sub"><span class="badge">${esc(S.submission)}</span><span class="const">${esc(P.constituency)}</span></div>
           </div>
-          <div class="dates"><div><span>Call date</span><b>${longDate(M.callDate)}</b></div><div><span>Report generated</span><b>${longDate(X.generated)}</b></div><i>● LIVE · DAILY</i></div>
+          <div class="dates"><div><span>${X.w.callDate}</span><b>${X.dateText}</b></div><div><span>Report generated</span><b>${longDate(X.generated)}</b></div><i>${X.w.live}</i></div>
           <div class="cand"><div class="ph"><img src="${face}" alt=""></div><div><small>${esc(P.candidateTitle)}</small><b>${esc(P.candidateName)}</b><span><img src="assets/common/bravo.png" alt="">Powered by Bravo AEMS</span></div></div>
         </header>`
       : `<header class="dhs">
           <div class="logo"><img src="${P.partyLogo}" alt=""></div>
           <div class="tt"><div class="ey">${esc(head.eyebrow)} · ${esc(S.submission)}</div><h2>${esc(head.title)}</h2></div>
-          <div class="dates"><div><b>Call date</b> ${longDate(M.callDate)}</div><div>Generated ${longDate(X.generated)}</div></div>
+          <div class="dates"><div><b>${X.w.callDate}</b> ${X.dateText}</div><div>Generated ${longDate(X.generated)}</div></div>
           <div class="bravo"><img src="assets/common/bravo.png" alt=""><span>Powered by<br><b>BRAVO AEMS</b></span></div>
           <div class="ph"><img src="${face}" alt=""></div>
         </header>`;
@@ -185,10 +185,10 @@
       ${top}
       <aside class="dside">
         <div class="dav"><img src="${P.candidateFace || P.candidateImage}" alt=""></div>
-        <div class="dhello">Daily report,<b>${esc(P.shortName)}</b></div>
+        <div class="dhello">${X.w.hello}<b>${esc(P.shortName)}</b></div>
         <div class="dnav">${navHtml}</div>
         <div class="dtoday">
-          <div class="tt">Today's calls <small>Day ${X.day}</small></div>
+          <div class="tt">${X.w.calls} <small>${X.dayText}</small></div>
           <div class="it">Dials made<b>${fmt(M.dials)} <small>dials</small></b></div>
           <div class="it">Voters engaged<b>${fmt(M.impressions)} <small>voters</small></b></div>
           <div class="it">Average call<b>${Math.round(M.avgCall)}<small>s</small></b></div>
@@ -198,7 +198,7 @@
       </aside>
       <div class="dmain">
         ${body}
-        <div class="dfoot"><div><b>${esc(S.submission)}</b> · ${esc(P.division)} · ${esc(P.constituency)} · Day ${X.day} Daily Report</div><div>Bravo AEMS · Confidential · Page ${head.pageNo || i + 1} of ${head.pages || nav.length}</div></div>
+        <div class="dfoot"><div><b>${esc(S.submission)}</b> · ${esc(P.division)} · ${esc(P.constituency)} · ${X.dayText} ${X.w.report}</div><div>Bravo AEMS · Confidential · Page ${head.pageNo || i + 1} of ${head.pages || nav.length}</div></div>
       </div>
     </section>`;
   }
@@ -216,11 +216,11 @@
     const donut = dDonut(X.impClasses.map(cl => ({ v: c[cl.key], color: cl.color })), 82, 18, fmt(M.impressions), 'engaged');
     const leg = X.impClasses.map(cl => `<div><i style="background:${cl.color}"></i>${cl.label}<b>${pct(share(c[cl.key], M.impressions), 1)}</b></div>`).join('');
     const lgaBars = dBars(F.lgas.map(l => ({ label: abbr(l.key), v: l.imp })), 178, 112, { rot: F.lgas.length > 4 });
-    const quotes = C.H.quotes(M, X).slice(0, 2).map((q, k) => `<div class="dmsg" data-drop><div class="ini">${initials(q.ward)}</div><div><b>${esc(q.ward)}<small>${esc(X.impClasses.find(x => x.key === q.cls).label)}</small></b>${ed(prefix + 'q' + k, q.text, 'div', 'qt')}</div></div>`).join('') || '<p class="dcap">No quotable feedback today.</p>';
+    const quotes = C.H.quotes(M, X).slice(0, 2).map((q, k) => `<div class="dmsg" data-drop><div class="ini">${initials(q.ward)}</div><div><b>${esc(q.ward)}<small>${esc(X.impClasses.find(x => x.key === q.cls).label)}</small></b>${ed(prefix + 'q' + k, q.text, 'div', 'qt')}</div></div>`).join('') || '<p class="dcap">No quotable feedback ' + X.w.on + '.</p>';
     const body = `
       ${hero({ chips: [`Supportive ${fmt(M.supportive)}`, `Undecided ${fmt(c.undecided)}`, `Negative ${fmt(c.negative)}`], label: 'Supportive voters', big: big(sv, su, `${fmt(M.supportive)} voters`), prog: M.supportRate,
         minis: [mini('users', 'Voters<br>engaged', fmt(M.impressions)), mini('trend', 'Net support<br>score', signed(M.netSupport))],
-        route: hourly.map(h => h.imp), alertTitle: `What Day ${X.day} tells us`, alertLink: `Day ${X.day}`, alertIcon: 'bell', alertBody: ed(prefix + 'tells', C.T.tells(M, X)), alertTop: 38 })}
+        route: hourly.map(h => h.imp), alertTitle: `What ${X.dayText} ${X.w.tell} us`, alertLink: X.dayText, alertIcon: 'bell', alertBody: ed(prefix + 'tells', C.T.tells(M, X)), alertTop: 38 })}
       <div class="drow" style="grid-template-columns:1.45fr 1fr">
         ${card(F.two ? `${F.lgas[0].key} vs ${F.lgas[1].key}` : 'LGA comparison', 'Impression mix by LGA', `
           ${stack}
@@ -229,20 +229,20 @@
           <div class="dkv"><div>Undecided<b>${fmt(c.undecided)}</b></div><div>Negative<b>${fmt(c.negative)} <small style="font-size:8px;color:${MUTE}">(${pct(M.negativeRate, 1)})</small></b></div></div>`)}
       </div>
       <div class="drow" style="grid-template-columns:1fr 1.05fr">
-        ${card('Conversations by hour', '▾Today', dLine(hourly.map(h => ({ label: String(h.hour).padStart(2, '0') + ':00', v: h.imp })), 282, 96))}
-        ${card('Support among decided voters', '▾Day ' + X.day, `<div style="display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center">
+        ${card('Conversations by hour', '▾' + X.w.tag, dLine(hourly.map(h => ({ label: String(h.hour).padStart(2, '0') + ':00', v: h.imp })), 282, 96))}
+        ${card('Support among decided voters', '▾' + X.dayText, `<div style="display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center">
             <div>${big(...splitPct(M.supportAmongDecided))}<div style="font-size:9.5px;line-height:1.35">of voters with<br>a clear position</div></div>
             ${dLine(hourly.map(h => ({ label: '', v: h.support == null ? 0 : h.support * 100 })), 170, 80, { white: true, axes: false, max: 100 })}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:9px"><span>Volunteers ready to mobilise: <b>${fmt(c.volunteer)}</b></span><span style="background:#fff;color:${ACC};border-radius:9px;padding:6px 12px;font-weight:500">Net support ${signed(M.netSupport)}</span></div>`, 'dred')}
       </div>
       <div class="drow" style="grid-template-columns:1fr 1fr 1fr">
         ${card('Impression mix', '', `<div class="ddonut">${donut}<div class="dlegend">${leg}</div></div>`)}
-        ${card('Voters engaged by LGA', '▾Day ' + X.day, lgaBars)}
+        ${card('Voters engaged by LGA', '▾' + X.dayText, lgaBars)}
         ${card('Voice of the voters', 'From feedback', `<div class="dmsgs">${quotes}</div>`)}
       </div>
       ${F.biggest ? banner(`Keep the momentum in ${esc(F.biggest.key)}`, `${fmt(F.biggest.persuadable)} undecided and call back voters there are the biggest pool to convert.`, `Day ${X.day + 1} call list`) : ''}
 `;
-    return shell(M, X, S, i, { eyebrow: `Daily report · Day ${X.day}`, title: 'Engagement at a glance' }, body);
+    return shell(M, X, S, i, { eyebrow: `${X.w.hello.slice(0, -1)} · ${X.dayText}`, title: 'Engagement at a glance' }, body);
   }
 
   function support(M, X, S, i, prefix) {
@@ -261,7 +261,7 @@
   }
 
   function saying(M, X, S, i, prefix) {
-    const quotes = C.H.quotes(M, X).map((q, k) => `<div class="dmsg" data-drop><div class="ini">${initials(q.ward)}</div><div><b>${esc(q.ward)} · ${esc(q.lga)}<small>${esc(X.impClasses.find(x => x.key === q.cls).label)}</small></b>${ed(prefix + 'q' + k, q.text, 'div', 'qt')}</div></div>`).join('') || '<p class="dcap">No quotable feedback today.</p>';
+    const quotes = C.H.quotes(M, X).map((q, k) => `<div class="dmsg" data-drop><div class="ini">${initials(q.ward)}</div><div><b>${esc(q.ward)} · ${esc(q.lga)}<small>${esc(X.impClasses.find(x => x.key === q.cls).label)}</small></b>${ed(prefix + 'q' + k, q.text, 'div', 'qt')}</div></div>`).join('') || '<p class="dcap">No quotable feedback ' + X.w.on + '.</p>';
     const lg = X.lgaNames.map(l => `<span class="mlg"><i style="background:${X.colorOf(l)}"></i>${esc(l)}</span>`).join('');
     const body = `
       <div class="drow" style="grid-template-columns:1.1fr 1fr 1fr">
@@ -287,11 +287,11 @@
     const body = `
       ${hero({ h: 234, chips: [`Reached ${fmt(M.impressions)}`, `Not reached ${fmt(M.nonImpressions)}`, `Supportive ${fmt(M.supportive)}`], label: 'Reach rate', big: big(rv, ru, `${fmt(M.impressions)} of ${fmt(M.dials)} dials`), prog: M.reachRate,
         minis: [mini('phone', 'Total<br>dials', fmt(M.dials)), mini('users', 'Supportive<br>voters', fmt(M.supportive))],
-        route: M.hourly.filter(h => h.dials > 0).map(h => h.dials), alertTitle: 'Executive summary', alertLink: `Day ${X.day}`, alertIcon: 'doc', alertBody: ed('a1exec', C.T.exec(M, X)), alertTop: 30, alertW: '53%' })}
+        route: M.hourly.filter(h => h.dials > 0).map(h => h.dials), alertTitle: 'Executive summary', alertLink: X.dayText, alertIcon: 'doc', alertBody: ed('a1exec', C.T.exec(M, X)), alertTop: 30, alertW: '53%' })}
       <div class="dkpis">${C.auditKpis(M, X).map(kpiTile).join('')}</div>
       ${card('Engagement funnel', 'From dial to supportive voter', `<div class="dfun">${fun}</div>`)}
       ${banner(`Net support ${signed(M.netSupport)}`, `${pct(M.supportAmongDecided)} support among decided voters · ${fmt(M.cls.volunteer)} volunteers ready to mobilise`, 'Candidate view')}`;
-    return shell(M, X, S, i, { eyebrow: `Internal audit · Day ${X.day}`, title: 'Centre performance' }, body);
+    return shell(M, X, S, i, { eyebrow: `Internal audit · ${X.dayText}`, title: 'Centre performance' }, body);
   }
   function a2(M, X, S, i) {
     const c = M.cls, all = X.allClasses;
@@ -315,13 +315,13 @@
       ${card('Hourly volume, reach and support', 'Bars = outcomes · lines = rates', CH.hourly(M, 594, 380, X.colors))}
       ${card('Call duration by impression', 'Connected calls only', CH.boxplot(M, 594, 300, X.impClasses))}
       ${redText('Time signals', `Peak ${M.peak ? C.util.hr(M.peak.hour) : ''}`, 'a3time', C.T.time(M, X))}`;
-    return shell(M, X, S, i, { eyebrow: 'Time analysis', title: 'How the day unfolded' }, body);
+    return shell(M, X, S, i, { eyebrow: 'Time analysis', title: X.w.hours }, body);
   }
   function a4(M, X, S, i) {
     const body = `
       ${card('Impressions and dials per agent', 'Green = at or above team average · red = below', CH.agentBars(M, 594, 350, X.th.brand))}
       ${card('Productivity vs quality', 'Dials vs feedback capture', CH.agentScatter(M, 594, 320))}
-      ${redText('Staff signals', 'Today', 'a4staff', C.T.staff(M, X))}`;
+      ${redText('Staff signals', X.w.tag, 'a4staff', C.T.staff(M, X))}`;
     return shell(M, X, S, i, { eyebrow: 'Staff performance', title: 'Call partner output' }, body);
   }
   function a5(M, X, S, i) {

@@ -278,5 +278,8 @@
       .filter(s => s.n > 0).sort((a, b) => b.n - a.n).map(s => ({ ...s, posRate: s.pos / s.n }));
     return S;
   };
+  /* Several pages ask for the same analysis: work it out once for each set of calls. */
+  const analyse = window.analyseSentiment, done = new WeakMap();
+  window.analyseSentiment = M => { if (!done.has(M)) done.set(M, analyse(M)); return done.get(M); };
   window.SENTIMENT_LEXICON = { PHRASES, WORDS, POS_THEMES, NEG_THEMES, score, tidy };
 })();

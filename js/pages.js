@@ -9,15 +9,15 @@
     return `<header class="hdr-big">
       <div class="hb-logo"><img src="${P.partyLogo}" alt=""></div>
       <div class="hb-title">
-        <div class="eyebrow">Daily Report · Day ${X.day} · ${esc(P.division)}</div>
+        <div class="eyebrow">${X.w.report} · ${X.dayText} · ${esc(P.division)}</div>
         <h1>${esc(title)}</h1>
         <div class="badge">${esc(submission)}</div>
         <div class="const">${esc(P.constituency)}</div>
       </div>
       <div class="hb-dates">
-        <div class="lbl">Call date</div><div class="val">${longDate(M.callDate)}</div>
+        <div class="lbl">${X.w.callDate}</div><div class="val">${X.dateText}</div>
         <div class="lbl">Report generated</div><div class="val">${longDate(X.generated)}</div>
-        <div class="live">● LIVE · DAILY</div>
+        <div class="live">${X.w.live}</div>
       </div>
       <div class="hb-photo ${P.candidateImageStyle}"><img src="${P.candidateImage}" alt=""></div>
     </header>
@@ -31,15 +31,15 @@
     return `<header class="hdr-sm">
       <div class="hs-logo"><img src="${P.partyLogo}" alt=""></div>
       <div class="hs-title"><div class="eyebrow">${esc(eyebrow)} · ${esc(submission)}</div><h2>${esc(title)}</h2></div>
-      <div class="hs-dates"><div><b>CALL DATE</b> ${longDate(M.callDate)}</div><div>Generated ${longDate(X.generated)}</div></div>
+      <div class="hs-dates"><div><b>${X.w.callDate.toUpperCase()}</b> ${X.dateText}</div><div>Generated ${longDate(X.generated)}</div></div>
       <div class="hs-bravo"><img src="assets/common/bravo.png" alt=""><span>Powered by<br><b>BRAVO AEMS</b></span></div>
       <div class="hs-photo ${P.candidateImageStyle}"><img src="${P.candidateImageStyle === 'framed' && P.candidateFace ? P.candidateFace : P.candidateImage}" alt=""></div>
     </header>`;
   }
   function footer(M, X, submission) {
     const P = X.P;
-    return `<footer class="ftr"><div><b>${esc(submission)}</b> · ${esc(P.division)} · ${esc(P.constituency)} · Day ${X.day} Daily Report</div>
-      <div>Bravo AEMS · Confidential · Call date ${longDate(M.callDate)} · Generated ${longDate(X.generated)}</div></footer>`;
+    return `<footer class="ftr"><div><b>${esc(submission)}</b> · ${esc(P.division)} · ${esc(P.constituency)} · ${X.dayText} ${X.w.report}</div>
+      <div>Bravo AEMS · Confidential · ${X.w.callDate} ${X.dateText} · Generated ${longDate(X.generated)}</div></footer>`;
   }
   const page = (cls, inner) => `<section class="page ${cls}">${inner}</section>`;
   const card = (title, sub, body, cls = '') => `<div class="card ${cls}"><div class="ct">${esc(title)}${sub ? ` <span>${esc(sub)}</span>` : ''}</div>${body}</div>`;
@@ -63,7 +63,7 @@
         ${card('Voter impressions', 'All six impression classes', `<div class="donutwrap">${donut}<div class="lgs">${legend}</div></div>`)}
         ${card(ttl, many ? (lgas.length > 12 ? 'Impression mix · the 12 LGAs with the highest support' : 'Impression mix by LGA · highest support first') : 'Impression mix by LGA', `<div class="stackwrap">${stack}</div>${many ? '' : `<div class="lgacards">${lgaCards}</div>`}`)}
       </div>
-      ${panel(`What Day ${X.day} tells us`, prefix + 'tells', C.T.tells(M, X), 'wide')}
+      ${panel(`What ${X.dayText} ${X.w.tell} us`, prefix + 'tells', C.T.tells(M, X), 'wide')}
       <div class="defs">${C.H.defs(X)}</div>`;
   }
 
@@ -89,7 +89,7 @@
         <div class="s1"><div class="sv" style="color:#2EA44F">${pct(M.supportAmongDecided)}</div><div class="sl">support among decided voters</div></div>
         <div class="s2"><div class="sv" style="color:${X.colors.volunteer}">${fmt(M.cls.volunteer)}</div><div class="sl">volunteers ready to work or mobilise</div></div>
         <div class="s3"><div class="sv" style="color:#C98A00">${fmt(M.cashAsks)}</div><div class="sl">voters asking for cash or funds</div></div></div>`;
-    const quotes = C.H.quotes(M, X).map((q, i) => `<div class="quote" data-drop>${ed(prefix + 'q' + i, q.text, 'div', 'qt')}<div class="qm">${q.meta}</div></div>`).join('') || '<p class="muted pad">No quotable feedback today.</p>';
+    const quotes = C.H.quotes(M, X).map((q, i) => `<div class="quote" data-drop>${ed(prefix + 'q' + i, q.text, 'div', 'qt')}<div class="qm">${q.meta}</div></div>`).join('') || '<p class="muted pad">No quotable feedback ' + X.w.on + '.</p>';
     return `<div class="row g-saying">
       <div class="col">
         ${card('Needs & requests raised', `${fmt(M.needVoters)} voters raised at least one need · stacked by LGA`, needs + `<div class="mlgs">${lg}</div>`, 'needs')}
@@ -131,7 +131,7 @@
 
   function audit3(M, X) {
     const sub = X.P.auditSubmissionLabel;
-    return page('p-a3', smallHeader(M, X, 'Time analysis', 'How the day unfolded', sub) + `<div class="body">
+    return page('p-a3', smallHeader(M, X, 'Time analysis', X.w.hours, sub) + `<div class="body">
       ${card('Hourly volume, reach and support', 'Stacked bars = dial outcomes · lines = rates', CH.hourly(M, 1040, 300, X.colors), 'full')}
       <div class="row g-a3">${card('Call duration by impression', 'Connected calls only', CH.boxplot(M, 560, 230, X.impClasses))}${panel('Time signals', 'a3time', C.T.time(M, X))}</div>
       </div>` + footer(M, X, sub));

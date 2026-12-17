@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const R = window.RULES, U = window.METRIC_UTILS;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const state = { files: {}, telco: null, overrides: {}, edits: {}, tab: 'avoc', M: null, S: null, split: null };
+  const state = { files: {}, src: {}, per: null, telco: null, overrides: {}, edits: {}, tab: 'avoc', M: null, S: null, split: null };
   const byId = Object.fromEntries(PROFILES.map(p => [p.id, p]));
 
   /* ---------- saved settings ---------- */
@@ -37,22 +37,96 @@
   const profile = () => byId[$('profile').value] || PROFILES[0];
   $('profile').addEventListener('change', () => { captureEdits(); state.tab = state.tab || 'avoc'; build(); });
 
+  /* ---------- the dates a report covers ----------
+     One day: every call in the files, as before.
+     More than one day: only calls from the first to the last date chosen. Files
+     for the same app are put together, so each day's export can be added. */
+  const C = window.CONTENT, isMulti = () => $('span').value === 'multi';
+  const atNoon = s => new Date(s + 'T12:00:00');
+  const dayName = (s, year) => atNoon(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) }).replace(',', '');
+  const dateCache = new WeakMap();
+  function dateOf(r) { if (!dateCache.has(r)) { const d = U.parseDate(r.Date); dateCache.set(r, d ? ymd(d) : ''); } return dateCache.get(r); }
+  function daysIn(rows) { const m = {}; rows.forEach(r => { const d = dateOf(r); if (d) m[d] = (m[d] || 0) + 1; }); return m; }
+  /* A call that is in two files is counted once; the later file wins. */
+  const callKey = r => [r.Phone, r.Contact, r.Agent, r.Date].map(x => String(x || '').trim().toLowerCase()).join('|');
+  function joinParts(parts) {
+    let rows = [], repeated = 0;
+    parts.forEach(p => {
+      if (rows.length) { const keys = new Set(p.rows.map(callKey)), keep = rows.filter(r => !keys.has(callKey(r))); repeated += rows.length - keep.length; rows = keep; }
+      rows = rows.concat(p.rows);
+    });
+    return { name: parts.length > 1 ? `${parts.length} files` : parts[0].name, parts, rows, repeated };
+  }
+  /* Keep the dates in step with the files until someone sets them by hand. */
+  function syncDates() {
+    if (!isMulti() || state.datesSet) return;
+    const days = Object.keys(daysIn(allRows())).sort();
+    $('from').value = days[0] || ''; $('to').value = days[days.length - 1] || '';
+  }
+  /* Works out state.src (the calls to report on) and state.per (the period). */
+  function applyPeriod() {
+    state.src = state.files; state.per = null; state.one = '';
+    let from = $('from').value, to = $('to').value;
+    if (!isMulti() || !from || !to) return;
+    if (from > to) { [from, to] = [to, from]; $('from').value = from; $('to').value = to; }
+    state.src = {};
+    Object.entries(state.files).forEach(([id, f]) => {
+      const rows = f.rows.filter(r => { const d = dateOf(r); return d && d >= from && d <= to; });
+      if (rows.length) state.src[id] = { ...f, rows };
+    });
+    const days = Object.keys(daysIn(Object.values(state.src).flatMap(f => f.rows))).sort();
+    if (from === to) { state.one = from; return; }
+    state.per = { from: atNoon(from), to: atNoon(to), days, gaps: [] };
+    for (let d = atNoon(from); ymd(d) <= to; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && !days.includes(ymd(d))) state.per.gaps.push(ymd(d));
+  }
+  /* Day numbers for the report: one day, or the first and last day of the period. */
+  function reportDay(callDate) {
+    const start = $('start').value, p = state.per;
+    if (!p) { const d = workingDay(start, callDate); return { ...d, from: d.n, text: 'Day ' + d.n }; }
+    const a = workingDay(start, p.from), b = workingDay(start, p.to), called = d => p.days.includes(ymd(d));
+    let from = a.n, n = b.n, warn = '';
+    if (!start) { from = 1; n = Math.max(p.days.length, 1); warn = 'No start date is set, so the days in this report are numbered from Day 1. Set "Calls started on" to number them properly.'; }
+    else if (p.from < new Date(start + 'T00:00:00')) warn = 'The period begins before "Calls started on", so its first days are marked Day 1. Check the dates.';
+    else if (p.to.getDay() === 0 && !called(p.to)) n = Math.max(n - 1, 1);
+    from = Math.min(from, n);
+    return { n, from, warn, text: from < n ? `Days ${from} to ${n}` : `Day ${n}` };
+  }
+  function renderSpan() {
+    const multi = isMulti();
+    $('spanDates').hidden = !multi;
+    if (!multi) { $('spanInfo').innerHTML = ''; return; }
+    const m = daysIn(allRows()), days = Object.keys(m).sort(), from = $('from').value, to = $('to').value;
+    if (!days.length) { $('spanInfo').innerHTML = 'Drop the files for every day you want. Files for the same app are put together, not replaced.'; return; }
+    const inside = days.filter(d => d >= from && d <= to), gaps = state.per ? state.per.gaps : [];
+    $('spanInfo').innerHTML = `<b>${state.per ? esc(C.util.rangeText(state.per.from, state.per.to)) : 'Choose two different dates'}</b> · ${inside.length} day${inside.length === 1 ? '' : 's'} with calls<div class="spandays">${[...new Set([...days, ...gaps])].sort().map(d => `<div class="${inside.includes(d) ? '' : 'off'}"><span>${dayName(d)}</span><span>${m[d] ? `${m[d].toLocaleString()} calls${inside.includes(d) ? '' : ', not included'}` : 'no calls in the files'}</span></div>`).join('')}</div>${inside.length < days.length ? '<button type="button" id="allDates">Use every date in the files</button>' : ''}`;
+    if ($('allDates')) $('allDates').addEventListener('click', () => { state.datesSet = false; syncDates(); spanChanged(); });
+  }
+  /* Text edited for one set of dates must not be carried to another. */
+  function spanChanged() {
+    ['avoc', 'audit', 'sent', 'imo'].forEach(k => { $('rep-' + k).innerHTML = ''; });
+    state.edits = {}; state.shown = null;
+    applyPeriod(); renderSlots(); renderSpan(); build();
+  }
+  $('span').addEventListener('change', () => { state.datesSet = false; syncDates(); spanChanged(); });
+  ['from', 'to'].forEach(id => $(id).addEventListener('change', () => { state.datesSet = true; spanChanged(); }));
+
   /* ---------- upload slots ---------- */
   function renderSlots() {
     const slot = app => {
-      const f = state.files[app.id];
-      return `<div class="slot ${f ? 'done' : ''}" data-app="${app.id}"><div><b>${esc(app.label)}</b><span>${f ? `${esc(f.name)} · ${f.rows.length.toLocaleString()} calls` : app.optional ? 'Only if calls are made on this app' : 'No file yet'}</span></div>
-        <div class="acts"><label class="pick">${f ? 'Replace' : 'Choose'}<input type="file" accept=".csv,text/csv" data-app="${app.id}"></label>${f ? `<button class="rm" data-app="${app.id}" title="Remove this file">×</button>` : ''}</div></div>`;
+      const f = state.files[app.id], multi = isMulti(), ds = f ? Object.keys(daysIn(f.rows)).sort() : [];
+      const when = multi && ds.length ? ` · ${ds.length > 1 ? C.util.rangeText(atNoon(ds[0]), atNoon(ds[ds.length - 1]), 'short').replace(/ \d{4}$/, '') : dayName(ds[0])}` : '';
+      return `<div class="slot ${f ? 'done' : ''}" data-app="${app.id}"><div><b>${esc(app.label)}</b><span title="${f ? esc(f.parts.map(p => p.name).join(', ')) : ''}">${f ? `${esc(f.name)} · ${f.rows.length.toLocaleString()} calls${when}` : app.optional ? 'Only if calls are made on this app' : 'No file yet'}</span></div>
+        <div class="acts"><label class="pick">${f ? (multi ? 'Add' : 'Replace') : 'Choose'}<input type="file" accept=".csv,text/csv" multiple data-app="${app.id}"></label>${f ? `<button class="rm" data-app="${app.id}" title="Remove ${f.parts.length > 1 ? 'these files' : 'this file'}">×</button>` : ''}</div></div>`;
     };
     const opt = IMO_APPS.filter(a => a.optional), openOpt = opt.some(a => state.files[a.id]);
     $('slots').innerHTML = IMO_APPS.filter(a => !a.optional).map(slot).join('') +
-      `<details class="opt"${openOpt ? ' open' : ''}><summary>Merged candidates' own apps (${opt.length}, optional)</summary><p>These candidates are called on the senator's app. Their own apps are declared too: upload a file here only if calls are also made on that app. Those calls count for that candidate and the President.</p><div class="slots">${opt.map(slot).join('')}</div></details>`;
+      `<details class="opt"${openOpt ? ' open' : ''}><summary>Merged candidates' own apps (optional)</summary><p>These candidates are called on the senator's app. Their own apps are declared too: upload a file here only if calls are also made on that app. Those calls count for that candidate and the President.</p><div class="slots">${opt.map(slot).join('')}</div></details>`;
     $('slots').querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener('change', ev => { if (ev.target.files[0]) loadFiles([...ev.target.files], inp.dataset.app); }));
     $('slots').querySelectorAll('.rm').forEach(b => b.addEventListener('click', () => { delete state.files[b.dataset.app]; afterFiles(); }));
     $('slots').querySelectorAll('.slot').forEach(sl => {
       ['dragenter', 'dragover'].forEach(e => sl.addEventListener(e, ev => { ev.preventDefault(); sl.classList.add('over'); }));
       ['dragleave', 'drop'].forEach(e => sl.addEventListener(e, () => sl.classList.remove('over')));
-      sl.addEventListener('drop', ev => { ev.preventDefault(); ev.stopPropagation(); if (ev.dataTransfer.files[0]) loadFiles([ev.dataTransfer.files[0]], sl.dataset.app); });
+      sl.addEventListener('drop', ev => { ev.preventDefault(); ev.stopPropagation(); if (ev.dataTransfer.files[0]) loadFiles([...ev.dataTransfer.files], sl.dataset.app); });
     });
   }
   const parseCsv = file => new Promise((res, rej) => Papa.parse(file, {
@@ -80,7 +154,7 @@
   }
 
   async function loadFiles(files, forceApp) {
-    const msgs = [];
+    const msgs = [], fresh = new Set();
     for (const file of files) {
       const r = await parseCsv(file);
       const need = ['Status', 'Agent', 'Date', 'Duration'];
@@ -88,14 +162,20 @@
       if (missing.length) { msgs.push(`${file.name} does not look like a call export. Missing column(s): ${missing.join(', ')}.`); continue; }
       const app = forceApp || guessApp(file.name, r.data);
       if (!app) { msgs.push(`Could not tell which app ${file.name} came from. Use the Choose button next to the right app.`); continue; }
-      if (!forceApp && files.length > 1 && files.some(f => f !== file && state.files[app] && state.files[app].name === f.name)) continue;
-      state.files[app] = { name: file.name, rows: r.data };
+      /* One day: a new file replaces the old one. More than one day: it is added.
+         Files dropped together for the same app are always put together. */
+      const old = state.files[app] && (isMulti() || fresh.has(app)) ? state.files[app].parts : [];
+      fresh.add(app);
+      state.files[app] = joinParts([...old, { name: file.name, rows: r.data }]);
     }
     if (msgs.length) alert(msgs.join('\n\n'));
     afterFiles();
   }
   function afterFiles() {
+    syncDates();
+    applyPeriod();
     renderSlots();
+    renderSpan();
     renderUnknown();
     state.edits = {};
     const any = Object.keys(state.files).length > 0;
@@ -187,13 +267,13 @@
   function buildFor(P) {
     const rows = state.split.byCandidate[P.id].rows;
     if (!rows.length) return null;
-    const M = buildMetrics(rows, P, { statusOverrides: state.overrides, reclassify: $('reclass').checked, airtimeRate: +$('rate').value, telco: state.telco });
+    const M = buildMetrics(rows, P, reportOpts());
     if (!M.dials) return { M, empty: true };
     const gd = $('generated').value ? new Date($('generated').value + 'T12:00:00') : new Date();
     const style = $('style').value, dash = style !== 'classic';
-    const day = workingDay($('start').value, M.callDate);
-    const series = seriesFor(P.id, M.callDate);
-    const o = { day: day.n, generated: gd, prev: prevDay(series, M.callDate) };
+    const day = reportDay(M.callDate);
+    const series = state.per ? periodSeries(P.id) : seriesFor(P.id, M.callDate);
+    const o = { day: day.n, dayFrom: day.from, generated: gd, prev: state.per ? null : prevDay(series, M.callDate) };
     let out = (dash ? buildDashReports : buildReports)(M, o);
     /* Key insights page (js/insights.js): in the client report for Classic and
        Dashboard (the magazine style has its own), and in every internal audit. */
@@ -221,15 +301,14 @@
     const c = state.split.byCandidate[P.id];
     const order0 = ['name', 'both', 'order', 'all', 'only', 'outcome', 'missing', 'call', 'single', 'mention'];
     if (P.appId === 'all') {
-      const n = Object.keys(state.files).length;
-      return `<b>${c.rows.length.toLocaleString()}</b> calls from ${n} app${n === 1 ? '' : 's'}. The President is asked last on every call. How each answer was read:<br>` +
+      return `<b>${c.rows.length.toLocaleString()}</b> calls. The President is asked last on every call. How each answer was read:<br>` +
         order0.filter(k => c.how[k]).map(k => `<b>${c.how[k].toLocaleString()}</b> ${HOW[k]}`).join('<br>');
     }
     const app = IMO_APPS.find(a => a.id === P.appId);
     if (!c.apps.length) return `<b>No file yet</b> for the ${esc(app.label)} app.`;
     if (c.how.mention) {
-      const own = c.rows.length - c.how.mention, others = c.apps.filter(id => id !== P.appId).length;
-      return `<b>${c.rows.length.toLocaleString()}</b> calls: <b>${own.toLocaleString()}</b> from the ${esc(app.label)} app${c.apps.includes(P.appId) ? '' : ' (no file yet)'}, and <b>${c.how.mention.toLocaleString()}</b> where the feedback named him on ${others} other app${others === 1 ? '' : 's'}. How each answer was read:<br>` +
+      const own = c.rows.length - c.how.mention;
+      return `<b>${c.rows.length.toLocaleString()}</b> calls: <b>${own.toLocaleString()}</b> from the ${esc(app.label)} app${c.apps.includes(P.appId) ? '' : ' (no file yet)'}, and <b>${c.how.mention.toLocaleString()}</b> where the feedback named him on another app. How each answer was read:<br>` +
         order0.filter(k => c.how[k]).map(k => `<b>${c.how[k].toLocaleString()}</b> ${HOW[k]}`).join('<br>');
     }
     if (c.apps.length > 1) return `<b>${c.rows.length.toLocaleString()}</b> calls from ${c.apps.map(id => esc(IMO_APPS.find(a => a.id === id).label.replace(/ \(merged.*\)/, ' (own app)'))).join(' and ')}. How each answer was read:<br>` +
@@ -302,24 +381,39 @@
   function byDay(rows) { const g = new Map(); rows.forEach(r => { const k = dayToken(r); if (!g.has(k)) g.set(k, []); g.get(k).push(r); }); return [...g.values()]; }
   function canonicalRows(app) {
     const match = IMO_ANSWERS.lgaMatcher(app.lgas);
-    return state.files[app.id].rows.map(r => ({ ...r, Location: match(r.Location) || r.Location }));
+    return state.src[app.id].rows.map(r => ({ ...r, Location: match(r.Location) || r.Location }));
+  }
+  /* The report's own options carry the period; daily totals never do. */
+  function reportOpts() { return { ...metricOpts(), period: state.per }; }
+  /* The days of the period for one candidate (or 'imo' for every app added
+     together), from the daily totals recordHistory has just worked out. */
+  function periodSeries(id) {
+    const start = $('start').value, order = state.per.days;
+    return order.map((d, i) => {
+      let c = null;
+      if (id === 'imo') Object.values((state.daily[d] || {}).apps || {}).forEach(x => { c = TREND.add(c, x); });
+      else c = ((state.daily[d] || {}).cands || {})[id];
+      return c && c.dials ? { date: d, c, day: start ? workingDay(start, atNoon(d)).n : i + 1 } : null;
+    }).filter(Boolean);
   }
   function metricOpts() { return { statusOverrides: state.overrides, reclassify: $('reclass').checked, airtimeRate: +$('rate').value, telco: state.telco }; }
   function recordHistory() {
     const mo = metricOpts(), now = Date.now();
+    state.daily = {};
+    const keep = (d, kind, id, c) => { const s = state.daily[d] = state.daily[d] || { apps: {}, cands: {} }; s[kind][id] = c; return c; };
     const slot = d => (history.days[d] = history.days[d] || { apps: {}, cands: {} });
     IMO_APPS.forEach(app => {
-      if (!state.files[app.id]) return;
+      if (!state.src[app.id]) return;
       byDay(canonicalRows(app)).forEach(rs => {
         const M = buildMetrics(rs, IMO_PROFILE, mo); if (!M.dials || !M.callDate) return;
-        const s = slot(ymd(M.callDate)); s.apps[app.id] = TREND.counts(M); s.saved = now;
+        const d = ymd(M.callDate), s = slot(d); s.apps[app.id] = keep(d, 'apps', app.id, TREND.counts(M)); s.saved = now;
       });
     });
     PROFILES.forEach(P => {
       const rows = state.split.byCandidate[P.id].rows; if (!rows.length) return;
       byDay(rows).forEach(rs => {
         const M = buildMetrics(rs, P, mo); if (!M.dials || !M.callDate) return;
-        const s = slot(ymd(M.callDate)); s.cands[P.id] = TREND.counts(M); s.saved = now;
+        const d = ymd(M.callDate), s = slot(d); s.cands[P.id] = keep(d, 'cands', P.id, TREND.counts(M)); s.saved = now;
       });
     });
     saveHistory();
@@ -346,7 +440,7 @@
     const days = Object.keys(history.days).sort();
     const fmtD = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     $('histInfo').innerHTML = days.length
-      ? `<b>${days.length}</b> day${days.length === 1 ? '' : 's'} saved, ${fmtD(days[0])} to ${fmtD(days[days.length - 1])}.<div class="histdays">${days.slice(-7).reverse().map(d => `${fmtD(d)} · ${Object.keys(history.days[d].apps || {}).length} app${Object.keys(history.days[d].apps || {}).length === 1 ? '' : 's'}`).join('<br>')}</div>`
+      ? `<b>${days.length}</b> day${days.length === 1 ? '' : 's'} saved, ${fmtD(days[0])} to ${fmtD(days[days.length - 1])}.<div class="histdays">${days.slice(-7).reverse().map(d => `${fmtD(d)} · ${Object.values(history.days[d].apps || {}).reduce((n, x) => n + (x.dials || 0), 0).toLocaleString()} calls`).join('<br>')}</div>`
       : 'No days saved yet.';
     $('histDl').disabled = $('histClear').disabled = !days.length;
   }
@@ -386,14 +480,13 @@
     lgas: Object.entries(IMO_LGA).map(([name, v]) => ({ name, color: v.color }))
   };
   function overviewData() {
-    const mopts = { statusOverrides: state.overrides, reclassify: $('reclass').checked, airtimeRate: +$('rate').value, telco: state.telco };
-    const apps = [], all = [];
+    const mopts = reportOpts();
+    const all = [];
     IMO_APPS.forEach(app => {
-      const f = state.files[app.id]; if (!f) return;
+      const f = state.src[app.id]; if (!f) return;
       const match = IMO_ANSWERS.lgaMatcher(app.lgas);
       const rows = f.rows.map(r => ({ ...r, Location: match(r.Location) || r.Location }));
       all.push(...rows);
-      apps.push({ app, short: byId[app.candidates[0].id].shortName + (app.candidates.length > 1 ? ' + Reps' : ''), M: buildMetrics(rows, IMO_PROFILE, mopts) });
     });
     if (!all.length) return null;
     const M = buildMetrics(all, IMO_PROFILE, mopts);
@@ -401,14 +494,14 @@
       const rows = state.split.byCandidate[P.id].rows;
       return { P, M: rows.length ? buildMetrics(rows, P, mopts) : null };
     });
-    return { M, apps, cands };
+    return { M, cands };
   }
   function buildOverviewHtml() {
     const D = overviewData(); if (!D || !D.M.dials) return null;
     const gd = $('generated').value ? new Date($('generated').value + 'T12:00:00') : new Date();
-    const day = workingDay($('start').value, D.M.callDate);
-    const series = seriesFor('imo', D.M.callDate);
-    const o = { day: day.n, generated: gd, prev: prevDay(series, D.M.callDate) };
+    const day = reportDay(D.M.callDate);
+    const series = state.per ? periodSeries('imo') : seriesFor('imo', D.M.callDate);
+    const o = { day: day.n, dayFrom: day.from, generated: gd, prev: state.per ? null : prevDay(series, D.M.callDate) };
     const html = buildImoOverview(D, o) + TREND.page(series, D.M, { ...o, prefix: 'ov' }, 'hl');
     return { html, D, day };
   }
@@ -427,37 +520,52 @@
     if (!Object.keys(state.files).length) return;
     captureEdits();
     persist();
-    state.split = splitByCandidate(Object.fromEntries(Object.entries(state.files).map(([k, f]) => [k, f.rows])), { statusOverrides: state.overrides });
+    applyPeriod();
+    state.split = splitByCandidate(Object.fromEntries(Object.entries(state.src).map(([k, f]) => [k, f.rows])), { statusOverrides: state.overrides });
     fillCandidates();
     recordHistory();
     renderOverview();
-    $('pdfBundle').disabled = false;
+    $('pdfBundle').disabled = !Object.keys(state.src).length;
     const P = profile();
     state.shown = P.id;
     $('candInfo').innerHTML = `<div class="readbox">${readSummary(P)}</div>`;
     $('csvAnswers').hidden = false; $('csvAnswers').disabled = P.appId === 'all' ? !Object.keys(state.files).length : !state.files[P.appId];
 
-    const warn = [];
+    const warn = [], per = state.per;
+    if (isMulti() && (!$('from').value || !$('to').value)) warn.push('Choose the first and last date of the report on the left. Until then every call in the files is counted.');
+    if (state.one) warn.push(`The first and last dates are the same, so this is a one day report for ${dayName(state.one, true)}. Choose two different dates for a longer period.`);
+    if (per && per.gaps.length && per.days.length) warn.push(`No calls were found on ${per.gaps.map(d => dayName(d)).join(', ')}. The report still reads ${esc(C.util.rangeText(per.from, per.to))}. Add the missing files, or change the dates.`);
+    if (per && per.days.length > 1) {
+      const part = IMO_APPS.filter(x => state.files[x.id]).map(x => { const has = state.src[x.id] ? daysIn(state.src[x.id].rows) : {}; return [x.label, per.days.filter(d => !has[d])]; }).filter(x => x[1].length);
+      if (part.length) warn.push(`Some apps have no calls on some of these dates: ${part.map(([l, d]) => `${esc(l)} (${d.map(z => dayName(z)).join(', ')})`).join('; ')}.`);
+    }
+    if (isMulti()) { const undated = allRows().filter(r => !dateOf(r)).length; if (undated) warn.push(`${undated.toLocaleString()} calls have no date that can be read, so they are left out.`); }
+    const again = Object.values(state.files).reduce((n, f) => n + f.repeated, 0);
+    if (again) warn.push(`${again.toLocaleString()} calls were in more than one file. Each is counted once.`);
+    const showWarn = () => {
+      $('warnings').innerHTML = warn.map(w => `<div class="warn">${w}</div>`).join('');
+      const go = $('goMulti'); if (go) go.addEventListener('click', () => { $('span').value = 'multi'; $('span').dispatchEvent(new Event('change')); });
+    };
     Object.entries(state.split.unknownLga).forEach(([app, m]) => {
       const a = IMO_APPS.find(x => x.id === app);
       warn.push(`The ${esc(a.label)} file has calls in places that are not its LGAs: ${Object.entries(m).map(([k, n]) => `${esc(k)} (${n})`).join(', ')}. They count for ${esc(byId[a.candidates[0].id].shortName)} only. Check the file is in the right slot.`);
     });
     const b = buildFor(P);
     if (!b || b.empty) {
-      clearReports(`<p class="cand-empty">${b ? 'None of this candidate\'s calls could be counted. Check the status mapping on the left.' : `There are no calls for ${esc(P.shortName)} yet. Upload ${P.appId === 'all' ? 'any app export' : `the ${esc(IMO_APPS.find(a => a.id === P.appId).label)} app's export`}.`}</p>`);
-      $('warnings').innerHTML = warn.map(w => `<div class="warn">${w}</div>`).join('');
+      clearReports(`<p class="cand-empty">${(per || state.one) && !Object.keys(state.src).length ? 'There are no calls on the dates chosen. Check the first and last dates on the left.' : b ? 'None of this candidate\'s calls could be counted. Check the status mapping on the left.' : `There are no calls for ${esc(P.shortName)} yet. Upload ${P.appId === 'all' ? 'any app export' : `the ${esc(IMO_APPS.find(a => a.id === P.appId).label)} app's export`}.`}</p>`);
+      showWarn();
       return;
     }
     const { M, out, sent, day, dash } = b;
-    state.M = M; state.day = day.n; state.S = sent.S;
+    state.M = M; state.day = day; state.S = sent.S;
     const unk = Object.entries(M.unknownStatuses);
     if (unk.length) warn.push(`${unk.reduce((a, x) => a + x[1], 0)} calls with unrecognised statuses (${unk.map(u => esc(u[0])).join(', ')}) are left out. Assign them on the left to include them.`);
-    if (M.otherDays.length) warn.push(`The files contain calls from more than one day. The report is dated ${M.callDate.toDateString()} (the busiest day) but counts all ${M.dials.toLocaleString()} calls: ${M.otherDays.map(d => `${d.n} on ${d.date.toDateString()}`).join(', ')}.`);
+    if (M.otherDays.length) warn.push(`The files contain calls from more than one day. The report is dated ${M.callDate.toDateString()} (the busiest day) but counts all ${M.dials.toLocaleString()} calls: ${M.otherDays.map(d => `${d.n} on ${d.date.toDateString()}`).join(', ')}. <button type="button" id="goMulti">Report on all the days, with every date shown</button>`);
     const missing = state.split.byCandidate[P.id].how.missing || 0;
     if (missing) warn.push(`${missing.toLocaleString()} reached calls named another candidate but recorded no answer for ${esc(P.shortName)}. They count as Follow up. Ask agents to write an answer for every candidate on the call.`);
     if (day.warn) warn.push(day.warn);
-    $('warnings').innerHTML = warn.map(w => `<div class="warn">${w}</div>`).join('');
-    $('day').value = 'Day ' + day.n;
+    showWarn();
+    $('day').value = day.text;
 
     const vars = themeVars(out.theme);
     ['avoc', 'audit', 'sent'].forEach(k => {
@@ -535,13 +643,19 @@
     const mon = d.toLocaleDateString('en-GB', { month: 'short' });
     return { dd: String(d.getDate()).padStart(2, '0'), mon, yyyy: d.getFullYear() };
   }
+  /* Dates and day numbers for file names: one day, or first to last. */
+  function nameParts(day, date) {
+    const x = datePart(date || new Date()), p = state.per, y = p && datePart(p.from);
+    return { day: day.from < day.n ? `${day.from}_to_${day.n}` : day.n, date: `${p ? `${y.dd}-${y.mon}-${y.yyyy}_to_` : ''}${x.dd}-${x.mon}-${x.yyyy}`,
+      short: `${p ? `${y.dd}-${y.mon.toUpperCase()}-${String(y.yyyy).slice(2)}_to_` : ''}${x.dd}-${x.mon.toUpperCase()}-${String(x.yyyy).slice(2)}` };
+  }
   function fileName(kind) {
-    const P = profile(), d = state.M.callDate || new Date(), day = state.day || 1, x = datePart(d);
+    const P = profile(), x = nameParts(state.day, state.M.callDate);
     const surname = P.candidateName.split(' ').slice(-1)[0].toUpperCase();
     const dash = $('style').value === 'dash' ? '_DASHBOARD' : '';
-    if (kind === 'sent') return `Sentiment_Analysis_Report_${surname}_Day${day}_${x.dd}-${x.mon}-${x.yyyy}` + dash;
-    if (kind === 'avoc') return `DAY_${day}_${x.dd}-${x.mon.toUpperCase()}-${String(x.yyyy).slice(2)}_${surname}_AVOC_REPORT` + dash;
-    return `Internal_AUDIT_Report_${surname}_Day${day}_${x.dd}-${x.mon}-${x.yyyy}` + dash;
+    if (kind === 'sent') return `Sentiment_Analysis_Report_${surname}_Day${x.day}_${x.date}` + dash;
+    if (kind === 'avoc') return `DAY_${x.day}_${x.short}_${surname}_AVOC_REPORT` + dash;
+    return `Internal_AUDIT_Report_${surname}_Day${x.day}_${x.date}` + dash;
   }
   function printNow(cls, title) {
     const old = document.title;
@@ -563,8 +677,8 @@
   $('pdfImo').addEventListener('click', () => {
     if (!state.ov) return;
     fitNow([$('rep-imo')]);
-    const x = datePart(state.ov.D.M.callDate || new Date());
-    printNow('print-imo', `IMO_Overview_All_Apps_Day${state.ov.day.n}_${x.dd}-${x.mon}-${x.yyyy}`);
+    const x = nameParts(state.ov.day, state.ov.D.M.callDate);
+    printNow('print-imo', `IMO_Overview_All_Candidates_Day${x.day}_${x.date}`);
   });
 
   /* ---------- all candidates in one PDF ---------- */
@@ -574,11 +688,11 @@
     if (!kinds.length && !$('bImo').checked) { alert('Tick at least one kind of report.'); return null; }
     const parts = [], included = [];
     if ($('bImo').checked) { const ov = buildOverviewHtml(); if (ov) parts.push({ cand: 'imo', kind: 'imo', html: ov.html, vars: '' }); }
-    let day = 1, date = null, dash = false;
+    let day = { n: 1, from: 1 }, date = null, dash = false;
     for (const P of PROFILES) {
       const b = buildFor(P);
       if (!b || b.empty) continue;
-      included.push(P.shortName); day = b.day.n; date = b.M.callDate || date; dash = b.dash;
+      included.push(P.shortName); day = b.day; date = b.M.callDate || date; dash = b.dash;
       kinds.forEach(k => {
         const html = k === 'avoc' ? b.out.avoc : k === 'audit' ? b.out.audit : b.sent.html;
         if (html) parts.push({ cand: P.id, kind: k, html, vars: themeVars(b.out.theme) });
@@ -598,10 +712,10 @@
     const box = $('rep-bundle');
     await document.fonts.ready; await imagesReady(box);
     fitNow([box]);
-    const x = datePart(info.date);
+    const x = nameParts(info.day, info.date);
     const names = { avoc: 'Client', audit: 'Audit', sent: 'Sentiment' };
     if ($('bImo').checked) info.kinds = ['imo', ...info.kinds]; names.imo = 'Overview';
-    printNow('print-bundle', `IMO_All_Candidates_${info.kinds.map(k => names[k]).join('_')}_Day${info.day}_${x.dd}-${x.mon}-${x.yyyy}` + ($('style').value === 'dash' ? '_DASHBOARD' : ''));
+    printNow('print-bundle', `IMO_All_Candidates_${info.kinds.map(k => names[k]).join('_')}_Day${x.day}_${x.date}` + ($('style').value === 'dash' ? '_DASHBOARD' : ''));
     window.__bravoBundle = info;
   });
   window.__bravoBuildBundle = buildBundle;
@@ -642,8 +756,8 @@
       row['Also named in feedback'] = (e.named || []).map(n => `${byId[n.id].shortName}: ${word[n.verdict] || n.verdict}`).join('; ');
       return row;
     }));
-    const d = state.M && state.M.callDate ? datePart(state.M.callDate) : datePart(new Date());
-    downloadCsv(rows, `Answers_${P.appId === 'all' ? 'ALL_APPS' : apps[0].id.toUpperCase() + '_app'}_${d.dd}-${d.mon}-${d.yyyy}.csv`);
+    const d = nameParts({ n: 1, from: 1 }, state.M && state.M.callDate);
+    downloadCsv(rows, `Answers_${P.appId === 'all' ? 'ALL_APPS' : apps[0].id.toUpperCase() + '_app'}_${d.date}.csv`);
   });
 
   /* ---------- start ---------- */
@@ -652,5 +766,6 @@
   renderHistory();
   setPageSize($('style').value !== 'classic');
   renderSlots();
+  renderSpan();
   fillCandidates();
 })();

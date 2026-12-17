@@ -4,7 +4,7 @@
   draws the pictures that go with them. Every style uses it:
 
     INSIGHTS.candidate(M, X, prev)   findings for one candidate
-    INSIGHTS.overview(D, X, prev)    findings across every app (Imo overview)
+    INSIGHTS.overview(D, X, prev)    findings across all candidates (Imo overview)
     INSIGHTS.actions(M, X)           next steps for one candidate
     INSIGHTS.ovActions(D, X)         next steps for the overview
     INSIGHTS.quadrant(M)             LGAs placed by support and how many are still open
@@ -113,13 +113,13 @@
     // 7. Volunteers
     if (c.volunteer) {
       const v = [...M.lgaList].sort((a, b0) => b0.c.volunteer - a.c.volunteer)[0];
-      out.push({ icon: 'people', tone: 'good', head: `${fmt(c.volunteer)} volunteer${c.volunteer === 1 ? '' : 's'} today`,
+      out.push({ icon: 'people', tone: 'good', head: `${fmt(c.volunteer)} volunteer${c.volunteer === 1 ? '' : 's'}${X.w.multi ? '' : ' today'}`,
         text: `${pct(share(c.volunteer, M.impressions), 1)} of voters engaged offered to work for the campaign${v && M.lgaList.length > 1 && v.c.volunteer ? `, most in ${b(esc(v.key))} (${fmt(v.c.volunteer)})` : ''}.` });
     }
     // 8. LGAs not called yet
     const cov = coverage(M, P);
     if (cov.missing.length && cov.missing.length < cov.want.length) out.push({ icon: 'pin', tone: 'act', head: `${cov.missing.length} LGA${cov.missing.length === 1 ? '' : 's'} not called yet`,
-      text: `No calls today in ${b(listOf(cov.missing))}, out of ${fmt(cov.want.length)} in ${esc(P.constituency)}.` });
+      text: `No calls ${X.w.on} in ${b(listOf(cov.missing))}, out of ${fmt(cov.want.length)} in ${esc(P.constituency)}.` });
     // 9. What voters raise
     const V = voices(M);
     if (V.nd || V.g) out.push({ icon: 'chat', tone: 'watch', head: 'What voters raised',
@@ -142,7 +142,10 @@
     return a.slice(0, 4);
   }
 
-  /* ---------- findings across every app ---------- */
+  /* ---------- findings across all candidates ---------- */
+  /* Candidates whose call lists can be compared by reach. The President is on every
+     call, and anyone counted wherever he is named is only named by voters reached. */
+  const listCands = D => D.cands.filter(x => x.M && x.M.dials >= 30 && x.P.id !== 'tinubu' && !(window.MENTION_ANYWHERE || []).includes(x.P.id)).sort((x, y) => y.M.reachRate - x.M.reachRate);
   function overview(D, X, prev) {
     const M = D.M, c = M.cls, out = [], pr = prevRates(prev);
     const cands = D.cands.filter(x => x.M && x.M.impressions >= 20);
@@ -169,12 +172,12 @@
       out.push({ icon: 'target', tone: d >= 0 ? 'good' : 'watch', head: `President ${d >= 0 ? 'runs ahead of' : 'trails'} the local ticket`,
         text: `${b(pct(pres.M.supportRate))} backed President Tinubu, against ${pct(avg)} for the local candidates on the same calls (${d >= 0 ? '+' : ''}${d} points).` });
     }
-    // 4. Reach by app
-    const apps = D.apps.filter(a => a.M && a.M.dials >= 30);
-    if (apps.length >= 2) {
-      const s = [...apps].sort((a, b0) => b0.M.reachRate - a.M.reachRate), hi = s[0], lo = s[s.length - 1];
+    // 4. Reach by candidate
+    const lists = listCands(D);
+    if (lists.length >= 2) {
+      const s = lists, hi = s[0], lo = s[s.length - 1];
       if (pts(hi.M.reachRate, lo.M.reachRate) >= 8) out.push({ icon: 'grid', tone: 'watch', head: 'Call lists differ in quality',
-        text: `The ${esc(hi.short)} app reached ${b(pct(hi.M.reachRate))} of numbers dialled; the ${esc(lo.short)} app reached ${b(pct(lo.M.reachRate))}.` });
+        text: `Calls for ${esc(hi.P.shortName)} reached ${b(pct(hi.M.reachRate))} of numbers dialled; calls for ${esc(lo.P.shortName)} reached ${b(pct(lo.M.reachRate))}.` });
     }
     // 5. Best time to call
     const H = hours(M);
@@ -190,7 +193,7 @@
     // 7. LGAs not called
     const cov = coverage(M, X.P);
     if (cov.missing.length) out.push({ icon: 'pin', tone: 'act', head: `${cov.missing.length} of ${cov.want.length} LGAs not called`,
-      text: `No calls today in ${b(listOf(cov.missing))}.` });
+      text: `No calls ${X.w.on} in ${b(listOf(cov.missing))}.` });
     // 8. Where opposition is concentrated
     const n = minN(M);
     const hot = M.lgaList.filter(l => l.imp >= n && l.c.negative >= 3 && l.negRate >= Math.max(M.negativeRate * 1.5, M.negativeRate + .05)).sort((a, b0) => b0.negRate - a.negRate)[0];
@@ -208,12 +211,12 @@
   }
   function ovActions(D, X) {
     const M = D.M, a = [], c = M.cls, H = hours(M), cov = coverage(M, X.P);
-    const apps = D.apps.filter(x => x.M && x.M.dials >= 30).sort((x, y) => x.M.reachRate - y.M.reachRate);
+    const lists = listCands(D), low = lists[lists.length - 1];
     const top = [...M.lgaList].sort((x, y) => y.persuadable - x.persuadable)[0];
     if (c.followup + c.undecided) a.push({ icon: 'phone', head: 'Call back first', text: `${fmt(c.followup + c.undecided)} undecided and follow up voters${top ? `, most in ${b(esc(top.key))}` : ''}.` });
     if (c.volunteer) a.push({ icon: 'people', head: 'Activate volunteers', text: `Hand the ${fmt(c.volunteer)} volunteers to the field team within 48 hours.` });
     if (cov.missing.length) a.push({ icon: 'pin', head: 'Close the gaps', text: `Load numbers for ${b(listOf(cov.missing, 3))}.` });
-    if (apps.length >= 2 && pts(apps[apps.length - 1].M.reachRate, apps[0].M.reachRate) >= 8) a.push({ icon: 'grid', head: 'Refresh a call list', text: `The ${esc(apps[0].short)} list reached only ${pct(apps[0].M.reachRate)} of numbers.` });
+    if (lists.length >= 2 && pts(lists[0].M.reachRate, low.M.reachRate) >= 8) a.push({ icon: 'grid', head: 'Refresh a call list', text: `Calls for ${esc(low.P.shortName)} reached only ${pct(low.M.reachRate)} of numbers.` });
     if (H && pts(H.best.reach, H.worst.reach) >= 8) a.push({ icon: 'clock', head: 'Staff the best hours', text: `Most agents on the line from ${b(hourSpan(H.best.hour))}.` });
     const Q = quadrant(M), bat = Q.L.filter(l => l.zone === 'battle').sort((x, y) => y.persuadable - x.persuadable).slice(0, 2).map(l => l.key);
     if (bat.length) a.push({ icon: 'target', head: 'Work the battleground', text: `Send field and phone teams to ${b(listOf(bat))}: cooler support, many voters still open.` });
@@ -385,7 +388,7 @@
           ${K.card('Out of every 20 voters engaged', 'How the conversations ended, and the call funnel', `<div class="igwrap">${pic}<div class="igfun">${funnel(M, 400, k, { labW: 130, rowH: 27 })}</div></div>`)}
         </div>
         <div class="row g-ins2">
-          ${K.card('What the day tells us', '', lightList(items, id, th.brand))}
+          ${K.card(`What ${X.w.the} tells us`, '', lightList(items, id, th.brand))}
           <div class="panel insp"><div class="pt">Next steps</div>${lightActions(acts, id + 'a')}</div>
         </div></div>` + K.footer(M, X, sub));
     }
@@ -393,7 +396,7 @@
     const S = { nav: [{ icon: 'grid', label: 'Overview' }, { icon: 'pin', label: 'Ward support' }, { icon: 'chat', label: 'Voter voices' }, { icon: 'target', label: 'Key insights' }], submission: P.submissionLabel };
     const body = `<div class="dins-top">${D.card('Out of every 20 voters engaged', 'How they answered', `<div class="igwrap">${pic}</div>`)}${D.card('Call funnel', 'Dial to supporter', `<div class="igwrap">${funnel(M, 300, k, { labW: 104, rowH: 30 })}</div>`)}</div>
       ${quad ? D.card('Where to focus', `${Q.level === 'ward' ? 'Wards' : 'LGAs'} by support and voters still open`, `<div class="igwrap">${quad}</div>`) : ''}
-      ${D.card('What the day tells us', `${items.length} findings`, lightList(items, id, th.brand))}
+      ${D.card(`What ${X.w.the} tells us`, `${items.length} findings`, lightList(items, id, th.brand))}
       ${D.card('Next steps', '', lightActions(acts, id + 'a'), 'dred')}`;
     return D.shell(M, X, S, 3, { eyebrow: 'Key insights', title: 'Key insights and next steps' }, body);
   }

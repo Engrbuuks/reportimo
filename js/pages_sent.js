@@ -216,7 +216,7 @@
       pages.push(K.page('p-s3', head('Sentiment analysis', title) + `<div class="body">
         <div class="row" style="grid-template-columns:.85fr 2fr;flex:1">
           <div class="col">${K.card('Themes', `${fmt(side === 'positive' ? S.pos.length : S.neg.length)} ${side} notes, grouped`, bars)}${K.panel('In short', id, TX.drivers(themes, side))}</div>
-          <div class="card thwrap"><div class="ct">What voters said <span>Grouped by theme · repeated comments counted once · cleaned for reading</span></div><div class="thgrid">${themes.slice(0, 4).map(t => themeCard(t, side, 'thcard', themes.length > 2 ? 4 : 8)).join('') || '<p class="muted pad">No feedback in this group today.</p>'}</div></div>
+          <div class="card thwrap"><div class="ct">What voters said <span>Grouped by theme · repeated comments counted once · cleaned for reading</span></div><div class="thgrid">${themes.slice(0, 4).map(t => themeCard(t, side, 'thcard', themes.length > 2 ? 4 : 8)).join('') || '<p class="muted pad">No feedback in this group ' + X.w.on + '.</p>'}</div></div>
         </div></div>` + foot));
     });
     // 5 words, mixed, coding, recommendations
@@ -231,8 +231,8 @@
         ${K.card('Topics voters raise', 'Notes · share positive', hbar(subj.slice(0, 8), 300, { rowH: 19, size: 8.6, noteW: 62 }))}
       </div>
       <div class="row" style="grid-template-columns:1fr 1fr 1.1fr;flex:1">
-        ${K.card('Positive with a concern', `${fmt(S.mixed.length)} mixed notes`, `<div class="stlist">${mixed.map(itemStmt).join('') || '<p class="muted pad">None today.</p>'}</div>`)}
-        ${K.card('Coded Positive, reads negative', `${fmt(S.posCodedNeg.length)} calls to review`, `<div class="stlist">${coded.map(itemStmt).join('') || `<p class="muted pad">Feedback matched the coding on every Positive and Volunteer call today. Nothing to review.</p>`}</div>`)}
+        ${K.card('Positive with a concern', `${fmt(S.mixed.length)} mixed notes`, `<div class="stlist">${mixed.map(itemStmt).join('') || '<p class="muted pad">None ' + X.w.on + '.</p>'}</div>`)}
+        ${K.card('Coded Positive, reads negative', `${fmt(S.posCodedNeg.length)} calls to review`, `<div class="stlist">${coded.map(itemStmt).join('') || `<p class="muted pad">Feedback matched the coding on every Positive and Volunteer call ${X.w.on}. Nothing to review.</p>`}</div>`)}
         ${K.panel('Recommendations', 's5recs', TX.recs(S, X))}
       </div></div>` + foot));
     // 6+ register
@@ -262,7 +262,7 @@
     pages.push(shell(0, 'Sentiment analysis', 'Sentiment at a glance', `
       ${D.hero({ chips: [`Positive ${fmt(S.pos.length)}`, `Negative ${fmt(S.neg.length)}`, `No opinion ${fmt(S.procedural)}`], label: 'Positive feedback', big: D.big(pv, pu, `${fmt(S.pos.length)} of ${fmt(S.total)} notes`), prog: S.posRate,
         minis: [D.mini('chat', 'Feedback<br>analysed', fmt(S.total)), D.mini('trend', 'Net<br>sentiment', signed(S.net))],
-        route: S.byHour.filter(h => h.key != null).map(h => h.posRate * 100), alertTitle: 'What the feedback tells us', alertLink: `Day ${X.day}`, alertIcon: 'bell', alertBody: ed('s1tells', TX.tells(S, X)), alertTop: 28 })}
+        route: S.byHour.filter(h => h.key != null).map(h => h.posRate * 100), alertTitle: 'What the feedback tells us', alertLink: X.dayText, alertIcon: 'bell', alertBody: ed('s1tells', TX.tells(S, X)), alertTop: 28 })}
       <div class="dkpis" style="grid-template-columns:repeat(3,1fr)">${kp}</div>
       <div class="drow" style="grid-template-columns:1fr 1.15fr">
         ${D.card('Overall sentiment', 'All feedback', `<div class="ddonut">${D.dDonut([{ v: S.pos.length, color: POS }, { v: S.neg.length, color: NEG }], 92, 20, signed(S.net), 'net')}<div class="dlegend"><div><i style="background:${POS}"></i>Positive<b>${pct(S.posRate, 1)}</b></div><div><i style="background:${NEG}"></i>Negative<b>${pct(S.negRate, 1)}</b></div><div><i style="background:#F2A81D"></i>Mixed<b>${fmt(S.mixed.length)}</b></div><div><i style="background:${NEU}"></i>No opinion<b>${fmt(S.procedural)}</b></div></div></div>`)}
@@ -284,7 +284,7 @@
       const bars = hbar(themes.map(t => ({ label: t.label, n: t.n, color: side === 'positive' ? POS : NEG, note: `${fmt(t.n)} · ${pct(t.share)}` })), 594, { rowH: 24, size: 10, noteW: 72 });
       pages.push(shell(i, 'Sentiment analysis', title, `
         ${D.card('Themes', `${fmt(side === 'positive' ? S.pos.length : S.neg.length)} ${side} notes, grouped`, bars)}
-        <div class="dthgrid">${themes.slice(0, 4).map(t => themeCard(t, side, 'dthcard', themes.length > 2 ? 5 : 9)).join('') || '<p class="dcap">No feedback in this group today.</p>'}</div>
+        <div class="dthgrid">${themes.slice(0, 4).map(t => themeCard(t, side, 'dthcard', themes.length > 2 ? 5 : 9)).join('') || '<p class="dcap">No feedback in this group ' + X.w.on + '.</p>'}</div>
         ${D.redText('In short', 'Top themes', id, TX.drivers(themes, side))}`));
     });
     // 5 words and action
@@ -299,8 +299,8 @@
       </div>
       ${D.card('Topics voters raise', 'Mentions · share positive', hbar(subj.slice(0, 8), 594, { rowH: 19, size: 9.5, noteW: 70 }))}
       <div class="drow" style="grid-template-columns:1fr 1fr">
-        ${D.card('Positive with a concern', `${fmt(S.mixed.length)} mixed`, `<div class="stlist">${mixed.map(itemStmt).join('') || '<p class="dcap">None today.</p>'}</div>`)}
-        ${D.card('Coded Positive, reads negative', `${fmt(S.posCodedNeg.length)} to review`, `<div class="stlist">${coded.map(itemStmt).join('') || `<p class="dcap">Feedback matched the coding on every Positive and Volunteer call today. Nothing to review.</p>`}</div>`)}
+        ${D.card('Positive with a concern', `${fmt(S.mixed.length)} mixed`, `<div class="stlist">${mixed.map(itemStmt).join('') || '<p class="dcap">None ' + X.w.on + '.</p>'}</div>`)}
+        ${D.card('Coded Positive, reads negative', `${fmt(S.posCodedNeg.length)} to review`, `<div class="stlist">${coded.map(itemStmt).join('') || `<p class="dcap">Feedback matched the coding on every Positive and Volunteer call ${X.w.on}. Nothing to review.</p>`}</div>`)}
       </div>
       ${D.redText('Recommendations', `Day ${X.day + 1}`, 's5recs', TX.recs(S, X))}`));
     // 6+ register
